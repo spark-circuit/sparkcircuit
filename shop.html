@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shop | SparkCircuit</title>
+<meta name="theme-color" content="#111827">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -12,8 +13,7 @@
 </head>
 <body>
 
-<!-- HEADER -->
-<!-- HEADER (PROFESSIONAL) -->
+<!-- ================= DARK HEADER ================= -->
 <header class="header">
   <div class="header-inner">
     <a href="index.html" class="brand">
@@ -27,15 +27,17 @@
     <div class="search-box-wrapper">
       <div class="search-box">
         <input type="text" id="searchInput" onkeyup="handleSearchInput()" onfocus="handleSearchFocus()" onblur="handleSearchBlur()" placeholder="Search Parts, Components, SKU..." autocomplete="off">
-        <i class="fas fa-search"></i>
+        <button class="search-btn-top" onclick="searchProducts()">Search</button>
       </div>
       <div id="searchSuggestions" class="search-suggestions"></div>
     </div>
 
-       <div class="nav-icons">
-      <a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Home</span></a>
-      <a href="index.html" class="nav-item"><i class="fas fa-store"></i><span>Store</span></a>
-      <a href="about.html" class="nav-item"><i class="fas fa-circle-info"></i><span>About</span></a>
+    <div class="nav-icons">
+      <a href="wishlist.html" class="nav-item wishlist-btn" style="text-decoration:none;">
+        <i class="fas fa-heart"></i><span>Wishlist</span>
+        <span id="wishlistCount" class="cart-badge">0</span>
+      </a>
+
       <div class="user-dropdown">
         <div id="userNavContainer" onclick="toggleProfileMenu()" class="nav-item user-btn">
           <i class="fas fa-circle-user"></i>
@@ -52,58 +54,104 @@
           </div>
         </div>
       </div>
-      <a href="wishlist.html" class="nav-item wishlist-btn" style="text-decoration:none;">
-        <i class="fas fa-heart"></i>
-        <span>Wishlist</span>
-        <span id="wishlistCount" class="cart-badge">0</span>
-      </a>
+
       <div class="nav-item cart-btn" onclick="toggleCart()">
-        <i class="fas fa-shopping-cart"></i>
-        <span>Cart</span>
+        <i class="fas fa-shopping-cart"></i><span>Cart</span>
         <span id="cartCount" class="cart-badge">0</span>
       </div>
     </div>
   </div>
 </header>
 
-<!-- CATEGORY STRIP -->
-<div class="cat-strip">
-  <div class="cat-strip-inner">
-    <a href="#products" onclick="filterCategory('All')">All Products</a>
-    <a href="#products" onclick="filterCategory('Microcontrollers')">Microcontrollers</a>
-    <a href="#products" onclick="filterCategory('Sensors')">Sensors</a>
-    <a href="#products" onclick="filterCategory('Power Supply')">Power Supply</a>
-    <a href="#products" onclick="filterCategory('Battery/BMS/Charger IC')">Battery/BMS</a>
-    <a href="#products" onclick="filterCategory('Interface Module')">Interface Module</a>
-    <a href="#products" onclick="filterCategory('Motor')">Motor</a>
-    <a href="#products" onclick="filterCategory('Servo & Stepper Motor')">Servo & Stepper</a>
-    <a href="#products" onclick="filterCategory('Display')">Display</a>
-    <a href="#products" onclick="filterCategory('Relay')">Relay</a>
-    <a href="#products" onclick="filterCategory('Wheels')">Wheels</a>
-    <a href="#products" onclick="filterCategory('Fan')">Fan</a>
-    <a href="#products" onclick="filterCategory('LEDs')">LEDs</a>
-    <a href="#products" onclick="filterCategory('Capacitor')">Capacitor</a>
-    <a href="#products" onclick="filterCategory('Resistor')">Resistor</a>
-    <a href="#products" onclick="filterCategory('Speakers')">Speakers</a>
-    <a href="#products" onclick="filterCategory('Audio & Amplifiers')">Audio & Amps</a>
-    <a href="#products" onclick="filterCategory('IoT Devices')">IoT Devices</a>
-  </div>
-</div>
+<!-- ================= DARK CATEGORY BAR ================= -->
+<nav class="category-nav">
+  <div class="category-nav-inner">
+    <div class="cat-dropdown-wrapper">
+      <button class="cat-dropdown-btn" id="catDrawerBtnDesktop">
+        <i class="fas fa-bars"></i> <span>CATEGORIES</span>
+        <i class="fas fa-chevron-down cat-arrow"></i>
+      </button>
+      <div id="megaCategoryMenu" class="mega-category-menu">
+        <div class="mega-cat-grid">
+          <a href="#products" onclick="filterCategory('All')"><i class="fas fa-layer-group"></i> All Products</a>
+          <a href="#products" onclick="filterCategory('Microcontrollers')"><i class="fas fa-microchip"></i> Microcontrollers</a>
+          <a href="#products" onclick="filterCategory('Sensors')"><i class="fas fa-satellite-dish"></i> Sensors</a>
+          <a href="#products" onclick="filterCategory('Power Supply')"><i class="fas fa-bolt"></i> Power Supply</a>
+          <a href="#products" onclick="filterCategory('Battery/BMS/Charger IC')"><i class="fas fa-battery-full"></i> Battery/BMS/Charger</a>
+          <a href="#products" onclick="filterCategory('Interface Module')"><i class="fas fa-plug"></i> Interface Module</a>
+          <a href="#products" onclick="filterCategory('Motor')"><i class="fas fa-gear"></i> Motor</a>
+          <a href="#products" onclick="filterCategory('Servo & Stepper Motor')"><i class="fas fa-cogs"></i> Servo & Stepper</a>
+          <a href="#products" onclick="filterCategory('Display')"><i class="fas fa-tv"></i> Display</a>
+          <a href="#products" onclick="filterCategory('Relay')"><i class="fas fa-toggle-on"></i> Relay</a>
+          <a href="#products" onclick="filterCategory('Wheels')"><i class="fas fa-circle-notch"></i> Wheels</a>
+          <a href="#products" onclick="filterCategory('Fan')"><i class="fas fa-fan"></i> Fan</a>
+          <a href="#products" onclick="filterCategory('LEDs')"><i class="fas fa-lightbulb"></i> LEDs</a>
+          <a href="#products" onclick="filterCategory('Capacitor')"><i class="fas fa-battery-half"></i> Capacitor</a>
+          <a href="#products" onclick="filterCategory('Resistor')"><i class="fas fa-wave-square"></i> Resistor</a>
+          <a href="#products" onclick="filterCategory('Speakers')"><i class="fas fa-volume-high"></i> Speakers</a>
+          <a href="#products" onclick="filterCategory('Audio & Amplifiers')"><i class="fas fa-music"></i> Audio & Amplifiers</a>
+          <a href="#products" onclick="filterCategory('IoT Devices')"><i class="fas fa-wifi"></i> IoT Devices</a>
+        </div>
+      </div>
+    </div>
 
-<!-- MAIN -->
+    <button class="cat-drawer-btn" id="catDrawerBtnMobile">
+      <i class="fas fa-bars"></i> <span>CATEGORIES</span>
+      <i class="fas fa-chevron-down cat-arrow"></i>
+    </button>
+
+    <div class="cat-nav-links">
+      <a href="track.html">Track Order</a>
+      <a href="index.html">Home</a>
+      <a href="blog.html">Blogs</a>
+      <a href="about.html">About Us</a>
+    </div>
+
+    <a href="https://wa.me/916374017186" target="_blank" class="cat-nav-chat">
+      <i class="fas fa-headset"></i> <span>Chat with Us</span>
+    </a>
+  </div>
+</nav>
+
+<!-- ================= MOBILE SIDE DRAWER ================= -->
+<div class="cat-drawer-overlay" id="catDrawerOverlay"></div>
+<aside class="cat-drawer" id="catDrawer">
+  <div class="cat-drawer-head">
+    <h3>Menu</h3>
+    <button class="cat-drawer-close" id="catDrawerClose">✕</button>
+  </div>
+  <div class="cat-drawer-body">
+    <a href="#products" onclick="filterCategory('All')"><i class="fas fa-layer-group"></i> All Products <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Microcontrollers')"><i class="fas fa-microchip"></i> Microcontrollers <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Sensors')"><i class="fas fa-satellite-dish"></i> Sensors <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Power Supply')"><i class="fas fa-bolt"></i> Power Supply <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Battery/BMS/Charger IC')"><i class="fas fa-battery-full"></i> Battery/BMS/Charger <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Interface Module')"><i class="fas fa-plug"></i> Interface Module <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Motor')"><i class="fas fa-gear"></i> Motor <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Servo & Stepper Motor')"><i class="fas fa-cogs"></i> Servo & Stepper <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Display')"><i class="fas fa-tv"></i> Display <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Relay')"><i class="fas fa-toggle-on"></i> Relay <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Wheels')"><i class="fas fa-circle-notch"></i> Wheels <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Fan')"><i class="fas fa-fan"></i> Fan <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('LEDs')"><i class="fas fa-lightbulb"></i> LEDs <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Capacitor')"><i class="fas fa-battery-half"></i> Capacitor <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Resistor')"><i class="fas fa-wave-square"></i> Resistor <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Speakers')"><i class="fas fa-volume-high"></i> Speakers <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Audio & Amplifiers')"><i class="fas fa-music"></i> Audio & Amplifiers <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('IoT Devices')"><i class="fas fa-wifi"></i> IoT Devices <i class="fas fa-chevron-right"></i></a>
+    <div class="cat-drawer-divider"></div>
+    <a href="index.html"><i class="fas fa-home"></i> Home</a>
+    <a href="track.html"><i class="fas fa-truck"></i> Track Order</a>
+    <a href="blog.html"><i class="fas fa-newspaper"></i> Blogs</a>
+    <a href="about.html"><i class="fas fa-circle-info"></i> About Us</a>
+    <a href="wishlist.html"><i class="far fa-heart"></i> My Wishlist</a>
+    <a href="javascript:void(0)" onclick="openLoginModal(); closeCatDrawer();"><i class="far fa-user"></i> Login / Signup</a>
+  </div>
+</aside>
+
+<!-- ================= MAIN ================= -->
 <div class="main">
-  <div class="banners">
-    <div class="banner dark">
-      <h2>⚡ Spark Your Creation</h2>
-      <p>Global Component Sourcing</p>
-    </div>
-    <div class="banner orange">
-      <h2>🚚 Express Delivery</h2>
-      <p>Free Shipping Above ₹499</p>
-    </div>
-  </div>
-
-  <h2 class="section-title" id="products">Trending Electronics & Hardware</h2>
+  <h2 class="section-title" id="products">Trending Electronics &amp; Hardware</h2>
   <div id="dbProductGrid" class="product-grid">
     <p style="text-align:center; grid-column:1/-1; color:#94a3b8;">Loading inventory...</p>
   </div>
@@ -151,7 +199,6 @@
       <p class="muted center">Your cart is empty.</p>
     </div>
 
-    <!-- MINIMUM ORDER WARNING (Yahan sahi jagah hai) -->
     <div id="minOrderWarning" style="display:none; background:linear-gradient(135deg,#fef3c7,#fde68a); border:1px solid #fcd34d; border-radius:10px; padding:12px 16px; margin-top:12px; font-size:0.85rem; color:#92400e;">
       <div style="display:flex; align-items:center; gap:10px;">
         <i class="fas fa-exclamation-triangle" style="font-size:1.2rem; color:#d97706;"></i>
@@ -174,54 +221,87 @@
       <input type="text" id="custName" placeholder="Full Name *" class="form-input">
       <input type="tel" id="custPhone" maxlength="10" placeholder="10-digit Mobile Number *" class="form-input">
       <textarea id="custAddress" placeholder="Full Delivery Address *" class="form-input" rows="2"></textarea>
-     <input type="text" id="custPincode" maxlength="6" placeholder="6-digit Pincode *" class="form-input">
-   <div id="pincodeStatus" style="font-size:0.8rem;margin-top:5px;min-height:18px;"></div>
+      <input type="text" id="custPincode" maxlength="6" placeholder="6-digit Pincode *" class="form-input">
+      <div id="pincodeStatus" style="font-size:0.8rem;margin-top:5px;min-height:18px;"></div>
       <div class="pay-box">
         <label>Payment Method:</label>
         <div class="pay-options">
-         <label><input type="radio" name="payType" value="UPI" checked onclick="togglePayOption('UPI')"> 💳 Online Payment (UPI/Card/NetBanking)</label>
+          <label><input type="radio" name="payType" value="UPI" checked onclick="togglePayOption('UPI')"> 💳 Online Payment (UPI/Card/NetBanking)</label>
           <label><input type="radio" name="payType" value="COD" onclick="togglePayOption('COD')"> Cash on Delivery</label>
         </div>
       </div>
-
       <button onclick="processOrderToPayment()" class="btn-primary full">Place Order →</button>
     </div>
 
     <div id="orderSuccessBox" style="display:none;">
-  <div class="success-box">
-    <i class="fas fa-check-circle"></i>
-    <h3>Order Placed Successfully!</h3>
-    <p>Order ID: <strong id="placedOrderId">#SPC-0000</strong></p>
+      <div class="success-box">
+        <i class="fas fa-check-circle"></i>
+        <h3>Order Placed Successfully!</h3>
+        <p>Order ID: <strong id="placedOrderId">#SPC-0000</strong></p>
+      </div>
+      <div id="deliveryEstimate"></div>
+      <div id="upiBoxContainer" class="upi-box" style="display:none;">
+        <p>Scan & Pay: <strong id="finalPayAmt">₹0</strong></p>
+        <img id="dynamicQrImg" src="" alt="UPI QR" style="width:180px; height:180px;">
+        <p><strong>Account:</strong> Azad Kumar</p>
+        <p class="muted">UPI: <strong>6374017186-2@ybl</strong></p>
+      </div>
+      <button type="button" onclick="downloadInvoice()" class="btn-primary full" style="margin-top:12px; width:100%; padding:13px; border-radius:8px; border:none; background:linear-gradient(135deg,#0f172a,#1e293b); color:#fff; font-weight:700; cursor:pointer; font-size:0.95rem;">
+        <i class="fas fa-file-pdf"></i> Download Invoice
+      </button>
+      <button type="button" id="waConfirmBtn" onclick="confirmOnWhatsApp()" class="btn-success full" style="margin-top:10px; width:100%; padding:13px; border-radius:8px; border:none; background:#22c55e; color:#fff; font-weight:700; cursor:pointer; font-size:0.95rem;">
+        <i class="fab fa-whatsapp"></i> Confirm on WhatsApp
+      </button>
+    </div>
+
+    <div id="cartFooter" class="modal-foot">
+      <button onclick="showCheckout()" id="proceedBtn" class="btn-primary full">Proceed to Shipping →</button>
+    </div>
   </div>
-
-  <div id="deliveryEstimate"></div>
-
-  <div id="upiBoxContainer" class="upi-box" style="display:none;">
-    <p>Scan & Pay: <strong id="finalPayAmt">₹0</strong></p>
-    <img id="dynamicQrImg" src="" alt="UPI QR" style="width:180px; height:180px;">
-    <p><strong>Account:</strong> Azad Kumar</p>
-    <p class="muted">UPI: <strong>6374017186-2@ybl</strong></p>
-  </div>
-
-  <button type="button" onclick="downloadInvoice()" class="btn-primary full" style="margin-top:12px; width:100%; padding:13px; border-radius:8px; border:none; background:linear-gradient(135deg,#0f172a,#1e293b); color:#fff; font-weight:700; cursor:pointer; font-size:0.95rem;">
-    <i class="fas fa-file-pdf"></i> Download Invoice
-  </button>
-
-     <button type="button" id="waConfirmBtn" onclick="confirmOnWhatsApp()" class="btn-success full" style="margin-top:10px; width:100%; padding:13px; border-radius:8px; border:none; background:#22c55e; color:#fff; font-weight:700; cursor:pointer; font-size:0.95rem;">
-      <i class="fab fa-whatsapp"></i> Confirm on WhatsApp
-    </button>
-  </div>
-
-  <div id="cartFooter" class="modal-foot">
-    <button onclick="showCheckout()" id="proceedBtn" class="btn-primary full">Proceed to Shipping →</button>
-  </div>
-</div>
 </div>
 
 <!-- FOOTER -->
 <footer class="footer">
-  <div class="footer-bottom" style="border:none;padding-top:0;">
-    <p>&copy; 2026 SparkCircuit | All Rights Reserved</p>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="index.html" class="brand">
+        <img src="https://mrqvzmtdsohvzsnryogp.supabase.co/storage/v1/object/public/product-images/sparkcircuit-logo.jpeg" alt="SparkCircuit" class="brand-logo">
+        <div class="brand-text">
+          <span class="brand-name"><span class="orange">Spark</span>Circuit</span>
+          <span class="brand-tag">TECH / R&D STUDIO</span>
+        </div>
+      </a>
+      <p>Innovative Electronics • Smart IoT Solutions • Premium Audio Systems</p>
+      <div class="socials">
+        <a href="https://www.instagram.com/sparkcircuit.in" target="_blank"><i class="fab fa-instagram"></i></a>
+        <a href="https://youtube.com/@spark-circuit" target="_blank"><i class="fab fa-youtube"></i></a>
+        <a href="https://www.facebook.com/share/1AKVp7oSve/" target="_blank"><i class="fab fa-facebook"></i></a>
+        <a href="https://wa.me/916374017186" target="_blank"><i class="fab fa-whatsapp"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="about.html">About</a>
+      <a href="blog.html">Blogs</a>
+    </div>
+    <div class="footer-col">
+      <h4>Policies</h4>
+      <a href="refund.html">Return & Refund</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="track.html">Track Order</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <p><i class="fas fa-map-marker-alt"></i> Chennai, Tamil Nadu, India</p>
+      <p><i class="fas fa-envelope"></i> sparkcircuit.in@gmail.com</p>
+      <p><i class="fas fa-phone"></i> +91 6374017186</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 SparkCircuit | Architecture Engineered for Next-Gen Solutions</p>
   </div>
 </footer>
 
