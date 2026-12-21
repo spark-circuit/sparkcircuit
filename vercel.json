@@ -13,7 +13,7 @@
           "key": "id"
         }
       ],
-      "destination": "/api/product?id=:id&legacy=1"
+      "destination": "/api/product?legacy=1"
     },
     {
       "source": "/sitemap.xml",
