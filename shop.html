@@ -149,8 +149,70 @@
   </div>
 </aside>
 
-<!-- ================= MAIN ================= -->
+<!-- ================= MAIN + HERO SLIDER ================= -->
 <div class="main">
+
+  <div class="hero-slider" id="heroSlider">
+    <button class="slider-arrow left" onclick="prevSlide()" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+    <button class="slider-arrow right" onclick="nextSlide()" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+
+    <div class="slides-track" id="slidesTrack">
+      <div class="slide slide-orange" onclick="slideShop('Microcontrollers')">
+        <div class="slide-content">
+          <span class="slide-kicker">⚡ Spark Your Creation</span>
+          <h2>Microcontrollers &amp; Development Boards</h2>
+          <p>Arduino, ESP32, Raspberry Pi and more — 100% genuine, ready to ship.</p>
+          <ul class="slide-bullets">
+            <li>Wide Range</li><li>Genuine Parts</li><li>24h Dispatch</li>
+          </ul>
+          <button class="slide-shop-btn">SHOP NOW <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="slide-visual"><i class="fas fa-microchip"></i></div>
+      </div>
+
+      <div class="slide slide-dark" onclick="slideShop('Sensors')">
+        <div class="slide-content">
+          <span class="slide-kicker">🔧 Industrial Grade</span>
+          <h2>Sensors &amp; Modules</h2>
+          <p>Temperature, motion, gas, ultrasonic — everything in one place.</p>
+          <ul class="slide-bullets">
+            <li>Tested &amp; Verified</li><li>Bulk Discounts</li><li>Fast Delivery</li>
+          </ul>
+          <button class="slide-shop-btn">SHOP NOW <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="slide-visual"><i class="fas fa-satellite-dish"></i></div>
+      </div>
+
+      <div class="slide slide-delivery" onclick="slideShop('All')">
+        <div class="slide-content">
+          <span class="slide-kicker">🚚 Express Delivery</span>
+          <h2>Free Shipping Above ₹499</h2>
+          <p>Order today, dispatched within 24 hours. All India delivery in 3-5 days.</p>
+          <ul class="slide-bullets">
+            <li>24h Dispatch</li><li>Free Above ₹499</li><li>COD Available</li>
+          </ul>
+          <button class="slide-shop-btn">SHOP NOW <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="slide-visual"><i class="fas fa-truck-fast"></i></div>
+      </div>
+
+      <div class="slide slide-blue" onclick="slideShop('Audio & Amplifiers')">
+        <div class="slide-content">
+          <span class="slide-kicker">🔊 Premium Audio</span>
+          <h2>Audio &amp; Amplifiers</h2>
+          <p>Bluetooth amplifiers, speakers and audio modules — high quality sound.</p>
+          <ul class="slide-bullets">
+            <li>Bluetooth 5.0</li><li>High Power</li><li>Best Price</li>
+          </ul>
+          <button class="slide-shop-btn">SHOP NOW <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="slide-visual"><i class="fas fa-volume-high"></i></div>
+      </div>
+    </div>
+
+    <div class="slider-dots" id="sliderDots"></div>
+  </div>
+
   <h2 class="section-title" id="products">Trending Electronics &amp; Hardware</h2>
   <div id="dbProductGrid" class="product-grid">
     <p style="text-align:center; grid-column:1/-1; color:#94a3b8;">Loading inventory...</p>
