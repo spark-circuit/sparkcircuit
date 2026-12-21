@@ -1,10 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    {
-      "source": "/products/:path*",
-      "destination": "/api/product?path=:path*"
-    },
+  "redirects": [
     {
       "source": "/product.html",
       "has": [
@@ -13,7 +9,14 @@
           "key": "id"
         }
       ],
-      "destination": "/api/product?legacy=1"
+      "destination": "/api/product?legacy=1",
+      "statusCode": 301
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/products/:path*",
+      "destination": "/api/product?path=:path*"
     },
     {
       "source": "/sitemap.xml",
