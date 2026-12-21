@@ -13,7 +13,6 @@ const SUPABASE_KEY = 'sb_publishable_YLYkDHgLQvNzCL1UvqvxkQ_EX3oLE9z';
 // ============================================================
 // 🔴 TELEGRAM CONFIG
 // ============================================================
-
 const _t = 'ODYwMzkxMzA1NjpBQUZHMGp2a0dhVnlVbi1ha0haX3Y5Vi1GUXNjdVFMSjRmVQ==';
 const _c = 'NTMyODE3Njk0MQ==';
 
@@ -34,9 +33,10 @@ if (typeof supabase !== 'undefined') {
 let allProducts = [];
 let cart = JSON.parse(localStorage.getItem('sc_cart')) || [];
 let currentUserSession = null;
+let currentOrderData = null;
 
 // ============================================================
-// PREMIUM TOAST NOTIFICATION (Replaces alert)
+// PREMIUM TOAST NOTIFICATION
 // ============================================================
 function showToast(message, type = 'success') {
   let container = document.querySelector('.toast-container');
@@ -45,72 +45,51 @@ function showToast(message, type = 'success') {
     container.className = 'toast-container';
     document.body.appendChild(container);
   }
-
   const toast = document.createElement('div');
   toast.className = `toast-msg ${type}`;
-  
   const icon = type === 'error' ? 'fa-circle-xmark' : 'fa-check';
-  
-  toast.innerHTML = `
-    <i class="fas ${icon}"></i>
-    <div>${message}</div>
-  `;
-  
+  toast.innerHTML = `<i class="fas ${icon}"></i><div>${message}</div>`;
   container.appendChild(toast);
-
-  // Show animation
   setTimeout(() => toast.classList.add('show'), 10);
-
-  // Remove after 3 seconds
   setTimeout(() => {
     toast.classList.remove('show');
-    setTimeout(() => toast.remove(), 400); 
+    setTimeout(() => toast.remove(), 400);
   }, 3000);
 }
 
 // ============================================================
-// FLYING STAR ANIMATION (From Button to Cart)
+// FLYING STAR ANIMATION
 // ============================================================
 function flyToCart(startElement) {
   const cartBtn = document.querySelector('.cart-btn');
   if (!cartBtn || !startElement) return;
 
-  // 1. Star create karo
   const star = document.createElement('i');
   star.className = 'fas fa-star flying-star';
-  
-  // 2. Button ki position lo
+
   const startRect = startElement.getBoundingClientRect();
   const startX = startRect.left + (startRect.width / 2);
   const startY = startRect.top + (startRect.height / 2);
 
-  // 3. Cart ki position lo
   const endRect = cartBtn.getBoundingClientRect();
   const endX = endRect.left + (endRect.width / 2);
   const endY = endRect.top + (endRect.height / 2);
 
-  // 4. Star ko starting position pe rakho
   star.style.left = `${startX}px`;
   star.style.top = `${startY}px`;
   document.body.appendChild(star);
 
-  // 5. Thodi der baad star ko cart ki taraf udo (Animation trigger)
   setTimeout(() => {
     star.style.left = `${endX}px`;
     star.style.top = `${endY}px`;
-    star.style.transform = 'scale(0.3) rotate(360deg)'; // Chhota aur ghuma hua
+    star.style.transform = 'scale(0.3) rotate(360deg)';
     star.style.opacity = '0.5';
   }, 50);
 
-  // 6. Jab star cart me pahuche (0.8s baad), toh use delete karo aur cart ko bounce karao
   setTimeout(() => {
     star.remove();
-    
-    // Cart Bounce
     cartBtn.classList.add('cart-animate');
     setTimeout(() => cartBtn.classList.remove('cart-animate'), 600);
-
-    // Badge Pulse
     const cartBadge = document.getElementById('cartCount');
     if (cartBadge) {
       cartBadge.classList.add('badge-animate');
@@ -118,8 +97,9 @@ function flyToCart(startElement) {
     }
   }, 800);
 }
+
 // ============================================================
-// MOBILE MENU
+// MOBILE MENU (purana agar kahin use ho)
 // ============================================================
 function toggleMenu() {
   const nav = document.getElementById('navMenu');
@@ -144,7 +124,8 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
     if (el) {
       e.preventDefault();
       const headerH = document.querySelector('.header')?.offsetHeight || 0;
-      const top = el.getBoundingClientRect().top + window.pageYOffset - headerH - 20;
+      const catH = document.querySelector('.category-nav')?.offsetHeight || 0;
+      const top = el.getBoundingClientRect().top + window.pageYOffset - headerH - catH - 16;
       window.scrollTo({ top, behavior: 'smooth' });
     }
   });
@@ -186,15 +167,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 });
-// URL check karo agar cart open karna hai
+
+// URL check for cart auto-open
 document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get('open_cart') === 'true') {
     setTimeout(() => {
-      if (typeof toggleCart === 'function') {
-        toggleCart();
-      }
-    }, 500); // 0.5 second baad cart khulega taaki products load ho jayein
+      if (typeof toggleCart === 'function') toggleCart();
+    }, 500);
   }
 });
 
@@ -212,7 +192,7 @@ function updateAuthUI(user) {
     if (loggedIn) loggedIn.style.display = 'block';
     if (loggedOut) loggedOut.style.display = 'none';
   } else {
-    navUserText.innerText = 'Account';
+    navUserText.innerText = 'Login/Signup';
     if (loggedIn) loggedIn.style.display = 'none';
     if (loggedOut) loggedOut.style.display = 'block';
   }
@@ -268,7 +248,7 @@ function renderProducts(products) {
     const img = p.image && p.image.trim() !== '' ? p.image : defaultImg;
     return `
       <div class="product-card">
-        <div onclick="goToProductPage(${p.id})" style="cursor:pointer; position:relative;">
+        <div onclick="goToProductPage('${p.slug}')" style="cursor:pointer; position:relative;">
           <button class="wishlist-heart" data-product-id="${p.id}" onclick="toggleWishlist(${p.id}, event)" title="Add to Wishlist">
             <i class="far fa-heart"></i>
           </button>
@@ -286,16 +266,16 @@ function renderProducts(products) {
         </div>
         ${p.in_stock
           ? `<div class="card-btns">
-  <button onclick="addToCart(${p.id}, false, this)" class="btn-cart">
-    <i class="fas fa-cart-plus"></i> Add
-  </button>
-  <button onclick="buyNow(${p.id})" class="btn-buy">
-    ⚡ Buy Now
-  </button>
-</div>
-             ${p.stock_quantity && p.stock_quantity <= 5 && p.stock_quantity > 0 
-               ? `<div class="low-stock-badge">🔥 Only ${p.stock_quantity} left!</div>` 
-               : ''}`
+              <button onclick="addToCart(${p.id}, false, this)" class="btn-cart">
+                <i class="fas fa-cart-plus"></i> Add
+              </button>
+              <button onclick="buyNow(${p.id})" class="btn-buy">
+                ⚡ Buy Now
+              </button>
+            </div>
+            ${p.stock_quantity && p.stock_quantity <= 5 && p.stock_quantity > 0
+              ? `<div class="low-stock-badge">🔥 Only ${p.stock_quantity} left!</div>`
+              : ''}`
           : `<button disabled class="btn-oos">Out of Stock</button>`
         }
       </div>
@@ -311,16 +291,12 @@ async function loadProductRatings() {
   if (ratingElements.length === 0) return;
 
   try {
-    const { data: allReviews } = await _supabase
-      .from('reviews')
-      .select('product_id, rating');
-    
+    const { data: allReviews } = await _supabase.from('reviews').select('product_id, rating');
     if (!allReviews) return;
 
     ratingElements.forEach(el => {
       const pid = parseInt(el.getAttribute('data-product-id'));
       const productReviews = allReviews.filter(r => r.product_id === pid);
-      
       if (productReviews.length === 0) {
         el.innerHTML = '<span style="color:#94a3b8;font-size:0.75rem;">No reviews yet</span>';
       } else {
@@ -340,30 +316,21 @@ async function loadProductRatings() {
 // ============================================================
 // CART
 // ============================================================
-// ============================================================
-// CART (FINAL FIX - SAB KUCH INCLUDED)
-// ============================================================
 function addToCart(id, showNotice = true, btnElement = null) {
   let p = allProducts.find(x => x.id === id);
-  
   if (!p) {
-    // Agar product list me nahi hai, toh Supabase se fetch karo
     fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${id}`, {
       headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
     }).then(res => res.json()).then(data => {
-      if (data && data.length > 0) {
-        processCartAddition(data[0], showNotice, btnElement);
-      }
+      if (data && data.length > 0) processCartAddition(data[0], showNotice, btnElement);
     });
     return;
   }
-  
   processCartAddition(p, showNotice, btnElement);
 }
 
 function processCartAddition(p, showNotice, btnElement) {
   const ex = cart.find(x => x.id === p.id);
-  
   if (ex) {
     ex.qty += 1;
     ex.price = p.price;
@@ -371,16 +338,14 @@ function processCartAddition(p, showNotice, btnElement) {
   } else {
     cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 });
   }
-  
   saveCart();
-  animateCartIcon(); 
+  animateCartIcon();
 
   if (btnElement) {
-    flyToCart(btnElement); 
+    flyToCart(btnElement);
     const originalHTML = btnElement.innerHTML;
     btnElement.classList.add('btn-added');
     btnElement.innerHTML = '<i class="fas fa-check"></i> Added!';
-    
     setTimeout(() => {
       btnElement.classList.remove('btn-added');
       btnElement.innerHTML = originalHTML;
@@ -389,20 +354,16 @@ function processCartAddition(p, showNotice, btnElement) {
     showToast(`"${p.name}" added to cart!`);
   }
 
-    const cartModal = document.getElementById('cartModal');
+  const cartModal = document.getElementById('cartModal');
   if (cartModal && cartModal.classList.contains('active')) {
-    // Agar checkout form open nahi hai, tabhi cart items refresh karo
     const checkoutForm = document.getElementById('checkoutForm');
-    if (checkoutForm && checkoutForm.style.display === 'none') {
-      renderCartUI();
-    }
+    if (checkoutForm && checkoutForm.style.display === 'none') renderCartUI();
   }
 }
 
 function animateCartIcon() {
   const cartBtn = document.querySelector('.cart-btn');
   const cartBadge = document.getElementById('cartCount');
-  
   if (cartBtn) {
     cartBtn.classList.add('cart-animate');
     setTimeout(() => cartBtn.classList.remove('cart-animate'), 600);
@@ -434,7 +395,7 @@ function updateCartBadge() {
 }
 
 // ============================================================
-// WISHLIST (Waisa hi rahega)
+// WISHLIST
 // ============================================================
 async function loadWishlist() {
   const { data: { session } } = await _supabase.auth.getSession();
@@ -477,11 +438,14 @@ async function updateHeartIcons() {
   const wishlistIds = new Set((data || []).map(w => w.product_id));
   document.querySelectorAll('.wishlist-heart').forEach(el => {
     const pid = parseInt(el.getAttribute('data-product-id'));
-    if (wishlistIds.has(pid)) { el.classList.add('active'); el.innerHTML = '<i class="fas fa-heart"></i>'; } 
+    if (wishlistIds.has(pid)) { el.classList.add('active'); el.innerHTML = '<i class="fas fa-heart"></i>'; }
     else { el.classList.remove('active'); el.innerHTML = '<i class="far fa-heart"></i>'; }
   });
 }
 
+// ============================================================
+// CART MODAL UI
+// ============================================================
 function toggleCart() {
   const m = document.getElementById('cartModal');
   if (!m) return;
@@ -515,14 +479,10 @@ function renderCartUI() {
   const gt = document.getElementById('grandTotalAmt');
   if (!c) return;
 
-  // ==========================================
-  // 1. AGAR CART KHALI HAI
-  // ==========================================
   if (cart.length === 0) {
     let suggestedHTML = '';
     if (allProducts && allProducts.length > 0) {
-      const suggested = allProducts.slice(0, 6);
-      suggestedHTML = suggested.map(p => `
+      suggestedHTML = allProducts.slice(0, 6).map(p => `
         <div class="mini-product-card">
           <img src="${p.image || 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=500&q=80'}" class="mini-product-img">
           <div class="mini-product-name">${p.name}</div>
@@ -548,7 +508,7 @@ function renderCartUI() {
       <div class="cart-suggestions-section">
         <div class="cart-suggestions-title"><i class="fas fa-history" style="color:#f97316;"></i> Items You May Have Missed</div>
         <div class="cart-suggestions-slider">
-           ${allProducts.slice(-6).map(p => `
+          ${allProducts.slice(-6).map(p => `
             <div class="mini-product-card">
               <img src="${p.image || 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=500&q=80'}" class="mini-product-img">
               <div class="mini-product-name">${p.name}</div>
@@ -559,18 +519,15 @@ function renderCartUI() {
         </div>
       </div>
     `;
-    
+
     if (box) box.style.display = 'none';
     const pb = document.getElementById('proceedBtn');
     if (pb) pb.style.display = 'none';
     const ct = document.getElementById('cartFooter');
     if (ct) ct.style.display = 'none';
-    return; 
+    return;
   }
 
-  // ==========================================
-  // 2. AGAR CART ME ITEMS HAIN (CALCULATIONS)
-  // ==========================================
   if (box) box.style.display = 'block';
   const pb = document.getElementById('proceedBtn');
   if (pb) pb.style.display = 'block';
@@ -601,7 +558,7 @@ function renderCartUI() {
   const minOrderWarning = document.getElementById('minOrderWarning');
   const minOrderText = document.getElementById('minOrderText');
   const proceedBtnEl = document.getElementById('proceedBtn');
-  
+
   if (minOrderWarning && minOrderText && proceedBtnEl) {
     if (sub < MIN_ORDER_VALUE && cart.length > 0) {
       const remaining = MIN_ORDER_VALUE - sub;
@@ -618,7 +575,6 @@ function renderCartUI() {
     }
   }
 
-  // 👇 YAHAN SHIPPING AUR GRAND TOTAL CALCULATE HO RAHA HAI (Jo miss ho gaya tha) 👇
   const ship = sub >= FREE_SHIPPING_MIN ? 0 : SHIPPING_CHARGE;
   const grand = sub + ship;
   if (st) st.innerText = sub;
@@ -641,26 +597,16 @@ function changeQty(id, ch) {
   const i = cart.find(x => x.id === id);
   if (!i) return;
   i.qty += ch;
-  if (i.qty <= 0) {
-    cart = cart.filter(x => x.id !== id);
-  }
+  if (i.qty <= 0) cart = cart.filter(x => x.id !== id);
   saveCart();
-  if (cart.length === 0) {
-    resetCartUI(); 
-    renderCartUI();
-  } else {
-    renderCartUI();
-  }
+  if (cart.length === 0) { resetCartUI(); renderCartUI(); }
+  else renderCartUI();
 }
 
 function showCheckout() {
   if (!currentUserSession) {
-    // Check if custom modal function exists
-    if (typeof showLoginRequiredModal === 'function') {
-      showLoginRequiredModal('to place your order');
-    } else {
-      openLoginModal();
-    }
+    if (typeof showLoginRequiredModal === 'function') showLoginRequiredModal('to place your order');
+    else openLoginModal();
     return;
   }
   const ci = document.getElementById('cartItemsContainer');
@@ -683,26 +629,18 @@ function togglePayOption(type) {
 // ============================================================
 async function validatePincode(pin) {
   if (!pin || pin.length !== 6 || !/^\d{6}$/.test(pin)) {
-    return { valid: false, error: 'Pincode 6 digit ka hona chahiye' };
+    return { valid: false, error: 'Pincode must be 6 digits' };
   }
-
   try {
     const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
     const data = await res.json();
-
     if (data && data[0] && data[0].Status === 'Success' && data[0].PostOffice && data[0].PostOffice.length > 0) {
       const po = data[0].PostOffice[0];
-      return {
-        valid: true,
-        city: po.District,
-        state: po.State,
-        area: po.Name,
-        country: po.Country
-      };
+      return { valid: true, city: po.District, state: po.State, area: po.Name, country: po.Country };
     }
-    return { valid: false, error: 'Ye pincode exist nahi karta India me' };
+    return { valid: false, error: 'This pincode does not exist in India' };
   } catch (err) {
-    return { valid: false, error: 'Pincode verify nahi ho paya. Internet check karo.' };
+    return { valid: false, error: 'Could not verify pincode. Check internet.' };
   }
 }
 
@@ -734,123 +672,40 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ============================================================
-// 🎯 CUSTOM LOGIN REQUIRED MODAL (Front Layer)
+// 🎯 CUSTOM LOGIN REQUIRED MODAL
 // ============================================================
 function showLoginRequiredModal(actionMessage = 'to continue') {
   const existing = document.getElementById('customLoginRequiredModal');
   if (existing) existing.remove();
-  
+
   const modal = document.createElement('div');
   modal.id = 'customLoginRequiredModal';
   modal.style.cssText = `
-    position: fixed;
-    top: 0; left: 0;
-    width: 100vw; height: 100vh;
-    background: rgba(15, 23, 42, 0.85);
-    backdrop-filter: blur(8px);
-    z-index: 999999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    animation: fadeInModal 0.3s ease;
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px);
+    z-index: 999999; display: flex; align-items: center; justify-content: center;
+    padding: 20px; animation: fadeInModal 0.3s ease;
   `;
-  
+
   modal.innerHTML = `
     <style>
       @keyframes fadeInModal { from { opacity: 0; } to { opacity: 1; } }
       @keyframes slideUpModal { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     </style>
-    <div style="
-      background: #fff;
-      border-radius: 20px;
-      padding: 32px 26px;
-      max-width: 400px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 25px 60px rgba(0,0,0,0.4);
-      animation: slideUpModal 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-      position: relative;
-    ">
-      <button onclick="document.getElementById('customLoginRequiredModal').remove()" 
-        style="position: absolute; top: 14px; right: 14px; background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; color: #64748b; display: flex; align-items: center; justify-content: center;">
-        ✕
-      </button>
-      
-      <div style="
-        width: 70px;
-        height: 70px;
-        margin: 0 auto 18px;
-        background: linear-gradient(135deg, #fff7ed, #ffedd5);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 2rem;
-      ">🔐</div>
-      
-      <h3 style="
-        font-family: 'Poppins', sans-serif;
-        font-size: 1.3rem;
-        font-weight: 700;
-        color: #0f172a;
-        margin-bottom: 8px;
-      ">Login Required</h3>
-      
-      <p style="
-        color: #64748b;
-        font-size: 0.92rem;
-        line-height: 1.6;
-        margin-bottom: 24px;
-      ">Please login ${actionMessage}. It only takes 10 seconds with email OTP.</p>
-      
-      <button onclick="
-        document.getElementById('customLoginRequiredModal').remove();
-        openLoginModal();
-      " style="
-        width: 100%;
-        padding: 14px;
-        background: linear-gradient(135deg, #f97316, #ea580c);
-        color: #fff;
-        border: none;
-        border-radius: 12px;
-        font-size: 1rem;
-        font-weight: 700;
-        cursor: pointer;
-        font-family: 'Poppins', sans-serif;
-        box-shadow: 0 8px 25px rgba(249,115,22,0.4);
-      ">
-        🔓 Login Now
-      </button>
-      
-      <button onclick="document.getElementById('customLoginRequiredModal').remove()" 
-        style="
-          width: 100%;
-          padding: 12px;
-          background: transparent;
-          color: #64748b;
-          border: none;
-          margin-top: 10px;
-          cursor: pointer;
-          font-size: 0.85rem;
-          font-weight: 600;
-        ">
-        Maybe Later
-      </button>
+    <div style="background: #fff; border-radius: 20px; padding: 32px 26px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 25px 60px rgba(0,0,0,0.4); animation: slideUpModal 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative;">
+      <button onclick="document.getElementById('customLoginRequiredModal').remove()" style="position: absolute; top: 14px; right: 14px; background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; color: #64748b; display: flex; align-items: center; justify-content: center;">✕</button>
+      <div style="width: 70px; height: 70px; margin: 0 auto 18px; background: linear-gradient(135deg, #fff7ed, #ffedd5); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem;">🔐</div>
+      <h3 style="font-family: 'Poppins', sans-serif; font-size: 1.3rem; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Login Required</h3>
+      <p style="color: #64748b; font-size: 0.92rem; line-height: 1.6; margin-bottom: 24px;">Please login ${actionMessage}. It only takes 10 seconds with email OTP.</p>
+      <button onclick="document.getElementById('customLoginRequiredModal').remove(); openLoginModal();" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; box-shadow: 0 8px 25px rgba(249,115,22,0.4);">🔓 Login Now</button>
+      <button onclick="document.getElementById('customLoginRequiredModal').remove()" style="width: 100%; padding: 12px; background: transparent; color: #64748b; border: none; margin-top: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Maybe Later</button>
     </div>
   `;
-  
+
   document.body.appendChild(modal);
-  
-  modal.addEventListener('click', (e) => {
-    if (e.target === modal) modal.remove();
-  });
-  
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
   const escHandler = (e) => {
-    if (e.key === 'Escape') {
-      modal.remove();
-      document.removeEventListener('keydown', escHandler);
-    }
+    if (e.key === 'Escape') { modal.remove(); document.removeEventListener('keydown', escHandler); }
   };
   document.addEventListener('keydown', escHandler);
 }
@@ -966,34 +821,18 @@ ${itemsList}
 }
 
 // ============================================================
-// ADMIN EMAIL ALERT (via EmailJS)
-// ============================================================
-// ============================================================
-// 📧 EMAIL SENDER (via Supabase Edge Function → Resend)
+// EMAIL SENDER (via Supabase Edge Function → Resend)
 // ============================================================
 async function sendEmailViaResend(to, subject, html, replyTo) {
   try {
     const res = await fetch(`${SUPABASE_FUNCTIONS_URL}/send-order-email`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': SUPABASE_KEY
-      },
-      body: JSON.stringify({
-        to: to,
-        subject: subject,
-        html: html,
-        replyTo: replyTo || 'sparkcircuit.in@gmail.com'
-      })
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
+      body: JSON.stringify({ to, subject, html, replyTo: replyTo || 'sparkcircuit.in@gmail.com' })
     });
     const result = await res.json();
-    if (result.success) {
-      console.log('✅ Email sent via Resend:', result.id);
-      return true;
-    } else {
-      console.error('❌ Email failed:', result.error);
-      return false;
-    }
+    if (result.success) { console.log('✅ Email sent via Resend:', result.id); return true; }
+    else { console.error('❌ Email failed:', result.error); return false; }
   } catch (err) {
     console.error('❌ Email error:', err);
     return false;
@@ -1004,10 +843,10 @@ async function sendEmailViaResend(to, subject, html, replyTo) {
 // ADMIN EMAIL ALERT
 // ============================================================
 function sendAdminEmailAlert(orderCode, name, phone, address, pincode, items, amount) {
-  const itemsList = Array.isArray(items) 
+  const itemsList = Array.isArray(items)
     ? items.map(i => `${i.name} (Qty: ${i.qty || 1}) - ₹${i.price * (i.qty || 1)}`).join('<br>')
     : 'N/A';
-  
+
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
       <div style="background: linear-gradient(135deg, #f97316, #ea580c); padding: 20px; border-radius: 10px 10px 0 0; text-align: center;">
@@ -1035,28 +874,22 @@ function sendAdminEmailAlert(orderCode, name, phone, address, pincode, items, am
       </div>
     </div>
   `;
-  
+
   sendEmailViaResend('sparkcircuit.in@gmail.com', `New Order #${orderCode} - ₹${amount}`, html);
 }
 
 // ============================================================
-// CUSTOMER CONFIRMATION EMAIL (via EmailJS)
-// ============================================================
-// ============================================================
 // CUSTOMER CONFIRMATION EMAIL
 // ============================================================
 function sendCustomerConfirmationEmail(orderData) {
-  if (!orderData.email) {
-    console.log('⚠️ No email — skipping customer email');
-    return;
-  }
-  
+  if (!orderData.email) { console.log('⚠️ No email — skipping customer email'); return; }
+
   const itemsList = Array.isArray(orderData.items)
     ? orderData.items.map(i => `<tr><td style="padding: 10px; border-bottom: 1px solid #e2e8f0;">${i.name}</td><td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: center;">${i.qty || 1}</td><td style="padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: right;">₹${i.price * (i.qty || 1)}</td></tr>`).join('')
     : '';
-  
+
   const trackUrl = `https://sparkcircuit.in/track.html?order=${orderData.order_code}`;
-  
+
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f8fafc; padding: 20px;">
       <div style="background: linear-gradient(135deg, #f97316, #ea580c); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
@@ -1064,19 +897,16 @@ function sendCustomerConfirmationEmail(orderData) {
         <h1 style="color: white; margin: 0; font-size: 26px;">SparkCircuit</h1>
         <p style="color: rgba(255,255,255,0.9); margin: 5px 0 0; font-size: 13px;">TECH / R&D STUDIO</p>
       </div>
-      
       <div style="background: white; padding: 30px; border-radius: 0 0 12px 12px;">
         <div style="text-align: center; margin-bottom: 25px;">
           <div style="display: inline-block; width: 60px; height: 60px; background: #dcfce7; border-radius: 50%; line-height: 60px; font-size: 30px;">✅</div>
           <h2 style="color: #15803d; margin: 15px 0 5px; font-size: 22px;">Order Confirmed!</h2>
           <p style="color: #64748b; margin: 0; font-size: 14px;">Thank you for your order, ${orderData.name}!</p>
         </div>
-        
         <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 15px; text-align: center; margin-bottom: 20px;">
           <p style="color: #92400e; font-size: 12px; margin: 0 0 5px; text-transform: uppercase; letter-spacing: 1px;">Order ID</p>
           <h3 style="color: #ea580c; margin: 0; font-size: 20px;">#${orderData.order_code}</h3>
         </div>
-        
         <table style="width: 100%; margin-bottom: 20px;">
           <tr>
             <td style="padding: 8px 0; color: #64748b; font-size: 14px;">📅 Order Date:</td>
@@ -1087,7 +917,6 @@ function sendCustomerConfirmationEmail(orderData) {
             <td style="padding: 8px 0; color: #0f172a; font-size: 14px; text-align: right;"><strong>${orderData.paymentStatus}</strong></td>
           </tr>
         </table>
-        
         <div style="background: #f8fafc; border-radius: 10px; padding: 15px; margin-bottom: 20px;">
           <h3 style="color: #0f172a; margin: 0 0 10px; font-size: 15px;">📦 Order Items</h3>
           <table style="width: 100%; border-collapse: collapse;">
@@ -1101,39 +930,30 @@ function sendCustomerConfirmationEmail(orderData) {
             <tbody>${itemsList}</tbody>
           </table>
         </div>
-        
         <div style="background: linear-gradient(135deg, #f97316, #ea580c); padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 20px;">
           <p style="color: rgba(255,255,255,0.9); margin: 0 0 5px; font-size: 13px;">TOTAL AMOUNT</p>
           <h2 style="color: white; margin: 0; font-size: 28px;">₹${orderData.grand}</h2>
         </div>
-        
         <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 15px; margin-bottom: 20px;">
           <h3 style="color: #075985; margin: 0 0 8px; font-size: 14px;">📍 Delivery Address</h3>
           <p style="color: #0369a1; margin: 0; font-size: 13px; line-height: 1.6;">
-            ${orderData.name}<br>
-            ${orderData.address}<br>
-            ${orderData.city || ''}, ${orderData.state || ''} - ${orderData.pincode}
+            ${orderData.name}<br>${orderData.address}<br>${orderData.city || ''}, ${orderData.state || ''} - ${orderData.pincode}
           </p>
         </div>
-        
         <div style="text-align: center; margin: 25px 0;">
           <a href="${trackUrl}" style="display: inline-block; background: linear-gradient(135deg, #22c55e, #16a34a); color: white; padding: 14px 30px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 14px;">🚚 Track Your Order</a>
         </div>
-        
         <div style="border-top: 1px solid #e2e8f0; padding-top: 20px; text-align: center;">
           <p style="color: #64748b; font-size: 12px; margin: 0 0 5px;">Need help? Contact us:</p>
-          <p style="color: #ea580c; font-size: 13px; margin: 0;">
-            📧 sparkcircuit.in@gmail.com &nbsp;|&nbsp; 📱 +91 6374017186
-          </p>
+          <p style="color: #ea580c; font-size: 13px; margin: 0;">📧 sparkcircuit.in@gmail.com &nbsp;|&nbsp; 📱 +91 6374017186</p>
         </div>
       </div>
-      
       <div style="text-align: center; padding: 20px;">
         <p style="color: #94a3b8; font-size: 11px; margin: 0;">© 2026 SparkCircuit | All Rights Reserved</p>
       </div>
     </div>
   `;
-  
+
   sendEmailViaResend(orderData.email, `Order Confirmed - #${orderData.order_code} | SparkCircuit`, html, 'sparkcircuit.in@gmail.com');
 }
 
@@ -1148,20 +968,11 @@ async function processOrderToPayment() {
   const payType = document.querySelector('input[name="payType"]:checked')?.value || 'UPI';
 
   if (!name || !phone || !address || !pincode) { showToast('Please fill all shipping details.', 'error'); return; }
-  if (phone.length !== 10 || !/^[6-9]\d{9}$/.test(phone)) {
-    showToast('Please enter a valid 10-digit Indian mobile number.', 'error');
-    return;
-  }
-  if (pincode.length !== 6 || !/^\d{6}$/.test(pincode)) {
-    showToast('Please enter a valid Pincode.', 'error');
-    return;
-  }
-  if (cart.length === 0) {
-    showToast('Your cart is empty.', 'error');
-    return;
-  }
+  if (phone.length !== 10 || !/^[6-9]\d{9}$/.test(phone)) { showToast('Please enter a valid 10-digit Indian mobile number.', 'error'); return; }
+  if (pincode.length !== 6 || !/^\d{6}$/.test(pincode)) { showToast('Please enter a valid Pincode.', 'error'); return; }
+  if (cart.length === 0) { showToast('Your cart is empty.', 'error'); return; }
 
-    const MIN_ORDER_VALUE = 99;
+  const MIN_ORDER_VALUE = 99;
   const currentSubtotal = cart.reduce((a, i) => a + i.price * i.qty, 0);
   if (currentSubtotal < MIN_ORDER_VALUE) {
     const remaining = MIN_ORDER_VALUE - currentSubtotal;
@@ -1201,21 +1012,12 @@ async function processOrderToPayment() {
   try {
     const createRes = await fetch(`${SUPABASE_FUNCTIONS_URL}/create-razorpay-order`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'apikey': SUPABASE_KEY
-      },
-      body: JSON.stringify({
-        amount: grand * 100,
-        receipt: `rcpt_${Date.now()}`
-      })
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
+      body: JSON.stringify({ amount: grand * 100, receipt: `rcpt_${Date.now()}` })
     });
 
     const razorpayOrder = await createRes.json();
-
-    if (!createRes.ok || !razorpayOrder.order_id) {
-      throw new Error(razorpayOrder.error || 'Order creation failed');
-    }
+    if (!createRes.ok || !razorpayOrder.order_id) throw new Error(razorpayOrder.error || 'Order creation failed');
 
     const options = {
       key: RAZORPAY_KEY_ID,
@@ -1227,15 +1029,11 @@ async function processOrderToPayment() {
       order_id: razorpayOrder.order_id,
       handler: async function(response) {
         btn.innerText = 'Verifying Payment...';
-
         let verifyResult = { success: false, error: 'Network error' };
         try {
           const verifyRes = await fetch(`${SUPABASE_FUNCTIONS_URL}/verify-razorpay-payment`, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': SUPABASE_KEY
-            },
+            headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
             body: JSON.stringify({
               razorpay_order_id: response.razorpay_order_id,
               razorpay_payment_id: response.razorpay_payment_id,
@@ -1243,9 +1041,7 @@ async function processOrderToPayment() {
             })
           });
           verifyResult = await verifyRes.json();
-        } catch (e) {
-          console.error('Verify failed:', e);
-        }
+        } catch (e) { console.error('Verify failed:', e); }
 
         if (verifyResult && verifyResult.success) {
           await saveOrderToSupabase({
@@ -1260,22 +1056,10 @@ async function processOrderToPayment() {
           btn.innerText = 'Place Order →'; btn.disabled = false;
         }
       },
-      prefill: {
-        name: name,
-        email: userEmail !== 'Guest' ? userEmail : '',
-        contact: phone
-      },
-      notes: {
-        address: `${address}, ${pincode}`,
-        city: pinResult.city,
-        state: pinResult.state
-      },
+      prefill: { name, email: userEmail !== 'Guest' ? userEmail : '', contact: phone },
+      notes: { address: `${address}, ${pincode}`, city: pinResult.city, state: pinResult.state },
       theme: { color: '#f97316' },
-      modal: {
-        ondismiss: function() {
-          btn.innerText = 'Place Order →'; btn.disabled = false;
-        }
-      }
+      modal: { ondismiss: function() { btn.innerText = 'Place Order →'; btn.disabled = false; } }
     };
 
     const rzp = new Razorpay(options);
@@ -1297,41 +1081,24 @@ async function processOrderToPayment() {
 function generateOrderCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = 'SPC-';
-  for (let i = 0; i < 8; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
+  for (let i = 0; i < 8; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
   return code;
 }
 
 // ============================================================
-// 🚚 DELIVERY DATE CALCULATOR
+// DELIVERY DATE CALCULATOR
 // ============================================================
 function calculateDeliveryDate() {
   const today = new Date();
   const minDays = 3;
   const maxDays = 5;
-  
-  const minDate = new Date(today);
-  minDate.setDate(today.getDate() + minDays);
-  
-  const maxDate = new Date(today);
-  maxDate.setDate(today.getDate() + maxDays);
-  
+  const minDate = new Date(today); minDate.setDate(today.getDate() + minDays);
+  const maxDate = new Date(today); maxDate.setDate(today.getDate() + maxDays);
   const options = { day: 'numeric', month: 'short' };
   const minStr = minDate.toLocaleDateString('en-IN', options);
   const maxStr = maxDate.toLocaleDateString('en-IN', options);
-  
-  const fullDate = maxDate.toLocaleDateString('en-IN', { 
-    day: 'numeric', month: 'long', year: 'numeric' 
-  });
-  
-  return {
-    minDate: minStr,
-    maxDate: maxStr,
-    range: `${minStr} - ${maxStr}`,
-    fullDate: fullDate,
-    days: `${minDays}-${maxDays} days`
-  };
+  const fullDate = maxDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  return { minDate: minStr, maxDate: maxStr, range: `${minStr} - ${maxStr}`, fullDate, days: `${minDays}-${maxDays} days` };
 }
 
 // ============================================================
@@ -1368,29 +1135,15 @@ async function saveOrderToSupabase(orderData) {
     const rawId = data[0].id;
     const orderId = data[0].order_code || orderCode;
 
-    // Decrease stock
     for (const item of itemsCopy) {
       try {
-        const { data: prod } = await _supabase
-          .from('products')
-          .select('stock_quantity')
-          .eq('id', item.id)
-          .single();
-
+        const { data: prod } = await _supabase.from('products').select('stock_quantity').eq('id', item.id).single();
         if (prod && prod.stock_quantity !== null && prod.stock_quantity !== undefined) {
           const newQty = Math.max(0, prod.stock_quantity - item.qty);
-          await _supabase
-            .from('products')
-            .update({ 
-              stock_quantity: newQty,
-              in_stock: newQty > 0
-            })
-            .eq('id', item.id);
+          await _supabase.from('products').update({ stock_quantity: newQty, in_stock: newQty > 0 }).eq('id', item.id);
           console.log(`📦 Stock updated: ${item.name} → ${newQty} left`);
         }
-      } catch (e) {
-        console.error(`Stock update failed for ${item.name}:`, e);
-      }
+      } catch (e) { console.error(`Stock update failed for ${item.name}:`, e); }
     }
 
     currentOrderData = {
@@ -1411,36 +1164,21 @@ async function saveOrderToSupabase(orderData) {
       created_at: new Date().toISOString()
     };
 
-    // Send notifications
     sendTelegramAlert({
-      id: rawId,
-      order_code: orderCode,
-      customer_name: name,
-      customer_phone: phone,
-      user_email: userEmail,
-      delivery_address: address,
-      pincode: pincode,
-      order_items: itemsCopy,
-      grand_total: grand,
-      payment_status: paymentStatus
+      id: rawId, order_code: orderCode, customer_name: name, customer_phone: phone,
+      user_email: userEmail, delivery_address: address, pincode: pincode,
+      order_items: itemsCopy, grand_total: grand, payment_status: paymentStatus
     });
 
     sendAdminEmailAlert(orderCode, name, phone, address, pincode, itemsCopy, grand);
-    
+
     sendCustomerConfirmationEmail({
       email: userEmail !== 'Guest' ? userEmail : null,
-      order_code: orderCode,
-      name: name,
-      address: address,
-      pincode: pincode,
-      city: pinResult.city,
-      state: pinResult.state,
-      items: itemsCopy,
-      grand: grand,
-      paymentStatus: paymentStatus
+      order_code: orderCode, name, address, pincode,
+      city: pinResult.city, state: pinResult.state,
+      items: itemsCopy, grand, paymentStatus
     });
-     
-    // Show success UI
+
     document.getElementById('checkoutForm').style.display = 'none';
     document.getElementById('priceSummaryBox').style.display = 'none';
     document.getElementById('cartItemsContainer').style.display = 'none';
@@ -1476,24 +1214,14 @@ async function saveOrderToSupabase(orderData) {
 // ============================================================
 // 📄 INVOICE PDF
 // ============================================================
-let currentOrderData = null;
-
 function downloadInvoice() {
-  if (!currentOrderData) {
-    alert('❌ Order data not found!');
-    return;
-  }
-  
-  if (typeof window.jspdf === 'undefined') {
-    alert('❌ PDF library not loaded. Refresh the page.');
-    return;
-  }
-  
+  if (!currentOrderData) { alert('❌ Order data not found!'); return; }
+  if (typeof window.jspdf === 'undefined') { alert('❌ PDF library not loaded. Refresh the page.'); return; }
+
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF('p', 'mm', 'a4');
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  
   const order = currentOrderData;
   const orange = [249, 115, 22];
   const dark = [15, 23, 42];
@@ -1501,7 +1229,6 @@ function downloadInvoice() {
   const lightGray = [241, 245, 249];
   const green = [34, 197, 94];
 
-  // HEADER
   doc.setFillColor(...orange);
   doc.rect(0, 0, pageWidth, 35, 'F');
   doc.setTextColor(255, 255, 255);
@@ -1518,7 +1245,6 @@ function downloadInvoice() {
   doc.setFont('helvetica', 'normal');
   doc.text('www.sparkcircuit.in', pageWidth - 15, 26, { align: 'right' });
 
-  // COMPANY DETAILS
   let y = 48;
   doc.setTextColor(...dark);
   doc.setFontSize(9);
@@ -1530,8 +1256,7 @@ function downloadInvoice() {
   doc.text('Chennai, Tamil Nadu, India', 15, y + 12);
   doc.text('sparkcircuit.in@gmail.com', 15, y + 18);
   doc.text('+91 6374017186', 15, y + 24);
-  
-  // CUSTOMER DETAILS
+
   doc.setTextColor(...dark);
   doc.setFont('helvetica', 'bold');
   doc.text('BILL TO:', pageWidth / 2 + 10, y);
@@ -1539,11 +1264,9 @@ function downloadInvoice() {
   doc.setTextColor(...gray);
   doc.text(order.customer_name || 'Customer', pageWidth / 2 + 10, y + 6);
   doc.text(order.customer_phone || '', pageWidth / 2 + 10, y + 12);
-  const addressText = order.delivery_address || '';
-  const splitAddress = doc.splitTextToSize(addressText + ', ' + (order.pincode || ''), 75);
+  const splitAddress = doc.splitTextToSize((order.delivery_address || '') + ', ' + (order.pincode || ''), 75);
   doc.text(splitAddress, pageWidth / 2 + 10, y + 18);
-  
-  // ORDER INFO BOX
+
   y = 90;
   doc.setFillColor(...lightGray);
   doc.roundedRect(15, y, pageWidth - 30, 22, 2, 2, 'F');
@@ -1558,17 +1281,14 @@ function downloadInvoice() {
   doc.setTextColor(...orange);
   doc.text(order.order_code || 'N/A', 45, y + 8);
   doc.setTextColor(...gray);
-  doc.text(new Date(order.created_at || Date.now()).toLocaleDateString('en-IN', { 
-    day: 'numeric', month: 'short', year: 'numeric' 
-  }), 45, y + 16);
+  doc.text(new Date(order.created_at || Date.now()).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }), 45, y + 16);
   doc.setTextColor(...green);
   doc.setFont('helvetica', 'bold');
   doc.text(order.payment_status || 'Pending', pageWidth / 2 + 30, y + 8);
   doc.setTextColor(...gray);
   doc.setFont('helvetica', 'normal');
   doc.text(order.payType || 'Online', pageWidth / 2 + 30, y + 16);
-  
-  // ITEMS TABLE
+
   y = 125;
   doc.setFillColor(...dark);
   doc.rect(15, y, pageWidth - 30, 10, 'F');
@@ -1581,23 +1301,19 @@ function downloadInvoice() {
   doc.text('PRICE', 150, y + 7, { align: 'right' });
   doc.text('TOTAL', pageWidth - 20, y + 7, { align: 'right' });
   y += 10;
-  
+
   const items = Array.isArray(order.order_items) ? order.order_items : [];
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(...dark);
   items.forEach((item, index) => {
-    if (index % 2 === 0) {
-      doc.setFillColor(252, 252, 253);
-      doc.rect(15, y, pageWidth - 30, 10, 'F');
-    }
+    if (index % 2 === 0) { doc.setFillColor(252, 252, 253); doc.rect(15, y, pageWidth - 30, 10, 'F'); }
     const qty = item.qty || 1;
     const price = item.price || 0;
     const total = qty * price;
     doc.setFontSize(9);
     doc.setTextColor(...dark);
     doc.text(String(index + 1), 20, y + 7);
-    const itemName = (item.name || 'Item').substring(0, 40);
-    doc.text(itemName, 30, y + 7);
+    doc.text((item.name || 'Item').substring(0, 40), 30, y + 7);
     doc.setTextColor(...gray);
     doc.text(String(qty), 120, y + 7, { align: 'center' });
     doc.text('Rs. ' + price.toFixed(2), 150, y + 7, { align: 'right' });
@@ -1607,12 +1323,11 @@ function downloadInvoice() {
     doc.setFont('helvetica', 'normal');
     y += 10;
   });
-  
+
   doc.setDrawColor(...gray);
   doc.setLineWidth(0.2);
   doc.line(15, y, pageWidth - 15, y);
-  
-  // TOTALS
+
   y += 8;
   const totalsX = pageWidth - 80;
   doc.setFontSize(9);
@@ -1639,8 +1354,7 @@ function downloadInvoice() {
   doc.text('GRAND TOTAL:', totalsX, y + 3);
   doc.setFontSize(12);
   doc.text('Rs. ' + (order.grand_total || 0).toFixed(2), pageWidth - 20, y + 3, { align: 'right' });
-  
-  // FOOTER
+
   const footerY = pageHeight - 50;
   doc.setDrawColor(...orange);
   doc.setLineWidth(0.8);
@@ -1660,7 +1374,7 @@ function downloadInvoice() {
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(8);
   doc.text('SparkCircuit — Architecture Engineered for Next-Gen Solutions', pageWidth / 2, pageHeight - 5, { align: 'center' });
-  
+
   const fileName = `SparkCircuit-Invoice-${order.order_code || 'Order'}.pdf`;
   doc.save(fileName);
   console.log('✅ Invoice downloaded:', fileName);
@@ -1675,21 +1389,17 @@ let currentSuggestionIndex = -1;
 function handleSearchInput() {
   clearTimeout(searchTimeout);
   const query = document.getElementById('searchInput').value.trim();
-
   if (query.length < 1) {
     hideSuggestions();
     renderProducts(allProducts);
     return;
   }
-
   searchTimeout = setTimeout(() => showSuggestions(query), 150);
 }
 
 function handleSearchFocus() {
   const query = document.getElementById('searchInput').value.trim();
-  if (query.length >= 1) {
-    showSuggestions(query);
-  }
+  if (query.length >= 1) showSuggestions(query);
 }
 
 function handleSearchBlur() {
@@ -1717,7 +1427,7 @@ function showSuggestions(query) {
   container.innerHTML = matches.map((p, idx) => {
     const img = p.image && p.image.trim() !== '' ? p.image : defaultImg;
     return `
-      <a href="product.html?id=${p.id}" class="suggestion-item" data-index="${idx}">
+      <a href="/products/${p.slug}" class="suggestion-item" data-index="${idx}">
         <img src="${img}" alt="${p.name}" class="suggestion-img" onerror="this.src='${defaultImg}'">
         <div class="suggestion-info">
           <div class="suggestion-name">${highlightMatch(p.name, query)}</div>
@@ -1731,7 +1441,7 @@ function showSuggestions(query) {
   container.classList.add('active');
   currentSuggestionIndex = -1;
 
-  renderProducts(allProducts.filter(p => 
+  renderProducts(allProducts.filter(p =>
     p.name.toLowerCase().includes(q) || (p.category && p.category.toLowerCase().includes(q))
   ));
 }
@@ -1757,13 +1467,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!container || !container.classList.contains('active')) {
       if (e.key === 'Enter') {
         const query = input.value.trim();
-        if (query) {
-          renderProducts(allProducts.filter(p => p.name.toLowerCase().includes(query.toLowerCase())));
-        }
+        if (query) renderProducts(allProducts.filter(p => p.name.toLowerCase().includes(query.toLowerCase())));
       }
       return;
     }
-
     const items = container.querySelectorAll('.suggestion-item');
     if (items.length === 0) return;
 
@@ -1777,11 +1484,8 @@ document.addEventListener('DOMContentLoaded', () => {
       updateActiveSuggestion(items);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (currentSuggestionIndex >= 0 && items[currentSuggestionIndex]) {
-        items[currentSuggestionIndex].click();
-      } else if (items[0]) {
-        items[0].click();
-      }
+      if (currentSuggestionIndex >= 0 && items[currentSuggestionIndex]) items[currentSuggestionIndex].click();
+      else if (items[0]) items[0].click();
     } else if (e.key === 'Escape') {
       hideSuggestions();
     }
@@ -1793,9 +1497,7 @@ function updateActiveSuggestion(items) {
     if (idx === currentSuggestionIndex) {
       item.classList.add('active');
       item.scrollIntoView({ block: 'nearest' });
-    } else {
-      item.classList.remove('active');
-    }
+    } else item.classList.remove('active');
   });
 }
 
@@ -1812,9 +1514,8 @@ function filterCategory(cat) {
   else renderProducts(allProducts.filter(p => p.category === cat));
 }
 
-function goToProductPage(id) { 
-  console.log('🔵 goToProductPage called with id:', id);
-  window.location.href = 'product.html?id=' + id; 
+function goToProductPage(slug) {
+  window.location.href = '/products/' + slug;
 }
 
 // ============================================================
@@ -1824,7 +1525,6 @@ async function openMyOrdersModal() {
   const m = document.getElementById('myOrdersModal');
   const c = document.getElementById('userOrdersList');
   if (m) m.style.display = 'flex';
-  
   document.body.style.overflow = 'hidden';
 
   const { data: { session } } = await _supabase.auth.getSession();
@@ -1839,48 +1539,31 @@ async function openMyOrdersModal() {
 
   c.innerHTML = data.map(o => {
     const status = o.order_status || 'Pending';
-    
-    const statusColors = {
-      'Pending': '#f97316',
-      'Processing': '#3b82f6',
-      'Shipped': '#8b5cf6',
-      'Delivered': '#22c55e',
-      'Confirmed': '#10b981',
-      'Cancelled': '#ef4444'
-    };
+    const statusColors = { 'Pending': '#f97316', 'Processing': '#3b82f6', 'Shipped': '#8b5cf6', 'Delivered': '#22c55e', 'Confirmed': '#10b981', 'Cancelled': '#ef4444' };
     const statusColor = statusColors[status] || '#f97316';
-    
     const canCancel = (status === 'Pending' || status === 'Processing' || status === 'Confirmed');
-    
     const trackUrl = `track.html?order=${o.order_code || 'SPC-' + o.id}&phone=${o.customer_phone}`;
-    
+
     return `
     <div class="order-mini">
       <div style="display:flex;justify-content:space-between;margin-bottom:10px;align-items:center;flex-wrap:wrap;gap:8px;">
         <strong style="color:#ea580c;font-size:1rem;">Order #${o.order_code || 'SPC-' + o.id}</strong>
         <span style="background:${statusColor}20; color:${statusColor}; padding:4px 10px; border-radius:6px; font-size:0.72rem; font-weight:700; letter-spacing:0.5px;">${status.toUpperCase()}</span>
       </div>
-      
       <p class="muted small" style="margin-bottom:6px;">📅 ${o.created_at ? new Date(o.created_at).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : 'N/A'}</p>
       <p class="muted small" style="margin-bottom:6px;">📍 ${o.delivery_address} (${o.pincode})</p>
       <p class="muted small" style="color:#22c55e;font-weight:600;margin-bottom:10px;">🚚 Expected: ${calculateDeliveryDate().fullDate}</p>
-      
       <div class="order-items-mini">
         ${Array.isArray(o.order_items) ? o.order_items.map(i => `• ${i.name} (x${i.qty||1}) - ₹${i.price}`).join('<br>') : 'N/A'}
       </div>
-      
       <div style="text-align:right;font-weight:800;color:#22c55e;margin-top:10px;font-size:1.05rem;">Total: ₹${o.grand_total}</div>
-      
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid #334155;">
-        
         <a href="${trackUrl}" style="display:flex; align-items:center; justify-content:center; gap:6px; background:linear-gradient(135deg,#22c55e,#16a34a); color:#fff; border:none; padding:10px 12px; border-radius:8px; cursor:pointer; font-size:0.8rem; font-weight:700; text-decoration:none; transition:0.25s;">
           <i class="fas fa-truck"></i> Track
         </a>
-        
         <button onclick='downloadInvoiceFromOrders(${JSON.stringify(o).replace(/'/g, "&apos;")})' style="display:flex; align-items:center; justify-content:center; gap:6px; background:#0f172a; color:#fff; border:1px solid #334155; padding:10px 12px; border-radius:8px; cursor:pointer; font-size:0.8rem; font-weight:700; transition:0.25s;">
           <i class="fas fa-file-pdf"></i> Invoice
         </button>
-        
         ${canCancel ? `
           <button onclick="cancelOrder(${o.id})" style="display:flex; align-items:center; justify-content:center; gap:6px; background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; border:none; padding:10px 12px; border-radius:8px; cursor:pointer; font-size:0.8rem; font-weight:700; transition:0.25s;">
             <i class="fas fa-times-circle"></i> Cancel
@@ -1890,10 +1573,9 @@ async function openMyOrdersModal() {
             <i class="fas fa-lock"></i> Locked
           </button>
         `}
-        
       </div>
     </div>
-  `;
+    `;
   }).join('');
 }
 
@@ -1925,75 +1607,42 @@ function downloadInvoiceFromOrders(orderData) {
 // CANCEL ORDER
 // ============================================================
 async function cancelOrder(orderId) {
-  if (!confirm('⚠️ Are you sure you want to cancel this order?\n\nThis action cannot be undone.')) {
-    return;
-  }
-  
+  if (!confirm('⚠️ Are you sure you want to cancel this order?\n\nThis action cannot be undone.')) return;
   const reason = prompt('Optional: Why are you cancelling this order?\n\n(e.g. Ordered by mistake, Found cheaper elsewhere, Changed my mind)');
   const cancelReason = reason && reason.trim() !== '' ? reason.trim() : 'Customer cancelled';
-  
+
   const { data: { session } } = await _supabase.auth.getSession();
-  if (!session?.user?.email) {
-    alert('❌ Please login first');
-    return;
-  }
-  
+  if (!session?.user?.email) { alert('❌ Please login first'); return; }
+
   try {
-    const { data: order, error: fetchErr } = await _supabase
-      .from('orders')
-      .select('*')
-      .eq('id', orderId)
-      .eq('user_email', session.user.email)
-      .single();
-    
-    if (fetchErr || !order) {
-      showToast('Order not found', 'error');
-      return;
-    }
-    
+    const { data: order, error: fetchErr } = await _supabase.from('orders').select('*').eq('id', orderId).eq('user_email', session.user.email).single();
+    if (fetchErr || !order) { showToast('Order not found', 'error'); return; }
+
     const status = order.order_status || 'Pending';
     if (status === 'Shipped' || status === 'Delivered' || status === 'Cancelled') {
       showToast(`Cannot cancel order. Status is already "${status}".`, 'error');
       return;
     }
-    
-    const { error: updateErr } = await _supabase
-      .from('orders')
-      .update({
-        order_status: 'Cancelled',
-        cancel_reason: cancelReason,
-        cancelled_at: new Date().toISOString()
-      })
-      .eq('id', orderId);
-    
+
+    const { error: updateErr } = await _supabase.from('orders').update({
+      order_status: 'Cancelled', cancel_reason: cancelReason, cancelled_at: new Date().toISOString()
+    }).eq('id', orderId);
+
     if (updateErr) throw updateErr;
-    
+
     const items = Array.isArray(order.order_items) ? order.order_items : [];
     for (const item of items) {
       try {
-        const { data: prod } = await _supabase
-          .from('products')
-          .select('stock_quantity, name')
-          .eq('id', item.id)
-          .single();
-        
+        const { data: prod } = await _supabase.from('products').select('stock_quantity, name').eq('id', item.id).single();
         if (prod && prod.stock_quantity !== null && prod.stock_quantity !== undefined) {
           const newQty = prod.stock_quantity + (item.qty || 1);
-          await _supabase
-            .from('products')
-            .update({
-              stock_quantity: newQty,
-              in_stock: true
-            })
-            .eq('id', item.id);
+          await _supabase.from('products').update({ stock_quantity: newQty, in_stock: true }).eq('id', item.id);
           console.log(`📦 Stock restored: ${prod.name} → ${newQty}`);
         }
-      } catch (e) {
-        console.error('Stock restore failed:', e);
-      }
+      } catch (e) { console.error('Stock restore failed:', e); }
     }
-    
-        sendTelegramCancelAlert({
+
+    sendTelegramCancelAlert({
       order_code: order.order_code || 'SPC-' + order.id,
       customer_name: order.customer_name,
       customer_phone: order.customer_phone,
@@ -2002,15 +1651,11 @@ async function cancelOrder(orderId) {
       cancel_reason: cancelReason,
       payment_status: order.payment_status
     });
-    
+
     let cancelMsg = `Order #${order.order_code || 'SPC-' + order.id} cancelled successfully.`;
-    if (order.payment_status === 'Paid via Razorpay') {
-      cancelMsg += ` Refund will be processed in 5-7 days.`;
-    }
-    
+    if (order.payment_status === 'Paid via Razorpay') cancelMsg += ` Refund will be processed in 5-7 days.`;
     showToast(cancelMsg);
     openMyOrdersModal();
-    
   } catch (err) {
     console.error('Cancel order error:', err);
     showToast('Failed to cancel order. Please try again.', 'error');
@@ -2022,11 +1667,10 @@ async function cancelOrder(orderId) {
 // ============================================================
 async function sendTelegramCancelAlert(orderData) {
   if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
-  
   const itemsList = Array.isArray(orderData.order_items)
     ? orderData.order_items.map(i => `• ${i.name} (x${i.qty || 1})`).join('\n')
     : 'No items';
-  
+
   const message = `
 ❌ <b>ORDER CANCELLED — SparkCircuit</b>
 
@@ -2048,22 +1692,15 @@ ${orderData.cancel_reason}
 
 📱 <a href="https://wa.me/91${orderData.customer_phone}">WhatsApp Customer</a>
   `.trim();
-  
+
   try {
     await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: TELEGRAM_CHAT_ID,
-        text: message,
-        parse_mode: 'HTML',
-        disable_web_page_preview: true
-      })
+      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message, parse_mode: 'HTML', disable_web_page_preview: true })
     });
     console.log('✅ Cancel alert sent!');
-  } catch (err) {
-    console.error('Telegram cancel alert failed:', err);
-  }
+  } catch (err) { console.error('Telegram cancel alert failed:', err); }
 }
 
 function closeMyOrdersModal() {
@@ -2083,7 +1720,6 @@ const revealObserver = new IntersectionObserver((entries) => {
     }
   });
 }, { threshold: 0.12 });
-
 document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
 // ============================================================
@@ -2105,7 +1741,6 @@ const counterObserver = new IntersectionObserver((entries) => {
     }
   });
 }, { threshold: 0.5 });
-
 document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
 
 // ============================================================
@@ -2122,18 +1757,11 @@ function toggleFaq(el) {
 // ============================================================
 function confirmOnWhatsApp() {
   const order = currentOrderData;
-  if (!order) {
-   showToast('Order data not found!', 'error');
-    return;
-  }
-
+  if (!order) { showToast('Order data not found!', 'error'); return; }
   const items = Array.isArray(order.order_items) ? order.order_items : [];
   const list = items.map((i, idx) => `${idx+1}. ${i.name} (Qty:${i.qty}) - ₹${i.price*i.qty}`).join('\n');
-
   const msg = `🎉 *ORDER CONFIRMED*\nOrder: #${order.order_code}\n\n👤 ${order.customer_name}\n📞 ${order.customer_phone}\n📍 ${order.delivery_address}, ${order.pincode}\n🏙️ ${order.city}, ${order.state}\n\n📦 Items:\n${list}\n\n🚚 Delivery: ₹${order.delivery_charge}\n💰 Total: ₹${order.grand_total}\n✅ Payment: ${order.payment_status}`;
-
-  const url = `https://wa.me/916374017186?text=${encodeURIComponent(msg)}`;
-  window.open(url, '_blank');
+  window.open(`https://wa.me/916374017186?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
 // ============================================================
@@ -2143,79 +1771,238 @@ window.addEventListener('scroll', () => {
   const btn = document.getElementById('backToTop');
   if (btn) btn.classList.toggle('show', window.scrollY > 500);
 });
-function scrollToTop() {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
 // ============================================================
 // 📧 NEWSLETTER SUBSCRIBE
 // ============================================================
 async function subscribeNewsletter() {
-  if (!_supabase && typeof supabase !== 'undefined') {
-    _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  }
-  
-  if (!_supabase) {
-    showToast('Connection error. Please refresh the page.', 'error');
-    return;
-  }
-  
+  if (!_supabase && typeof supabase !== 'undefined') _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  if (!_supabase) { showToast('Connection error. Please refresh the page.', 'error'); return; }
   const emailInput = document.getElementById('newsletterEmail');
   const email = emailInput.value.trim();
-  
-  if (!email || !email.includes('@') || !email.includes('.')) {
-    showToast('Please enter a valid email address!', 'error');
-    return;
-  }
-  
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
-    showToast('Please enter a valid email address!', 'error');
-    return;
-  }
-  
+  if (!email || !emailRegex.test(email)) { showToast('Please enter a valid email address!', 'error'); return; }
   const btn = document.querySelector('.newsletter-box button');
   const originalHTML = btn ? btn.innerHTML : '';
-  if (btn) {
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-    btn.disabled = true;
-  }
-  
+  if (btn) { btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; btn.disabled = true; }
+
   try {
-    const { data: existing } = await _supabase
-      .from('newsletter')
-      .select('id')
-      .eq('email', email.toLowerCase())
-      .single();
-    
+    const { data: existing } = await _supabase.from('newsletter').select('id').eq('email', email.toLowerCase()).single();
     if (existing) {
       showToast('You are already subscribed to our newsletter!');
       emailInput.value = '';
       if (btn) { btn.innerHTML = originalHTML; btn.disabled = false; }
       return;
     }
-    
-    const { error } = await _supabase
-      .from('newsletter')
-      .insert([{ 
-        email: email.toLowerCase(),
-        source: 'website_footer'
-      }]);
-    
+    const { error } = await _supabase.from('newsletter').insert([{ email: email.toLowerCase(), source: 'website_footer' }]);
     if (error) throw error;
-    
     showToast('Thank you for subscribing!');
     emailInput.value = '';
-    
   } catch (err) {
     console.error('Newsletter error:', err);
-    
-    if (err.message && err.message.includes('duplicate')) {
-      showToast('You are already subscribed!');
-    } else {
-     showToast('Please enter a valid email address!', 'error');
-    }
+    if (err.message && err.message.includes('duplicate')) showToast('You are already subscribed!');
+    else showToast('Please enter a valid email address!', 'error');
   } finally {
     if (btn) { btn.innerHTML = originalHTML; btn.disabled = false; }
   }
 }
+
+// ============================================================
+// SIDE CATEGORY DRAWER (Quartz style)
+// ============================================================
+(function() {
+  const drawer = document.getElementById('catDrawer');
+  const overlay = document.getElementById('catDrawerOverlay');
+  const closeBtn = document.getElementById('catDrawerClose');
+  if (!drawer || !overlay) return;
+
+  // Dono buttons dhundho (desktop + mobile) + fallback class
+  const btnMobile = document.getElementById('catDrawerBtnMobile');
+  const btnDesktop = document.getElementById('catDrawerBtnDesktop');
+  const btnFallback = document.querySelector('.cat-drawer-btn');
+
+  window.openCatDrawer = function() {
+    drawer.classList.add('active');
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  };
+  window.closeCatDrawer = function() {
+    drawer.classList.remove('active');
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+  };
+
+  function attach(btn) {
+    if (!btn) return;
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openCatDrawer();
+    });
+  }
+  attach(btnMobile);
+  attach(btnDesktop);
+  attach(btnFallback);
+
+  if (closeBtn) closeBtn.addEventListener('click', closeCatDrawer);
+  overlay.addEventListener('click', closeCatDrawer);
+
+  drawer.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => setTimeout(closeCatDrawer, 150));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeCatDrawer();
+  });
+})();
+
+// ============================================================
+// HERO SLIDER: Infinite Smooth Loop + Admin Banner Fetch
+// (Wrapped in IIFE so no variable clashes ever)
+// ============================================================
+(function() {
+  let heroIndex = 1;
+  let heroTimer = null;
+  let heroTotal = 0;
+  const HERO_DELAY = 7000;
+
+  window.nextSlide = function() {
+    if (heroIndex >= heroTotal + 1) return;
+    goToSlide(heroIndex + 1);
+  };
+  window.prevSlide = function() {
+    if (heroIndex <= 0) return;
+    goToSlide(heroIndex - 1);
+  };
+  window.slideShop = function(category) {
+    if (typeof filterCategory === 'function') filterCategory(category);
+    const productsSection = document.getElementById('products');
+    if (productsSection) {
+      const headerH = document.querySelector('.header')?.offsetHeight || 0;
+      const catH = document.querySelector('.category-nav')?.offsetHeight || 0;
+      const top = productsSection.getBoundingClientRect().top + window.pageYOffset - headerH - catH - 16;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  };
+
+  async function loadHeroBannersFromAdmin() {
+    try {
+      if (!_supabase) return null;
+      const { data, error } = await _supabase
+        .from('banners').select('*').eq('active', true).order('id', { ascending: true });
+      if (error || !data || data.length === 0) return null;
+      return data;
+    } catch (e) { return null; }
+  }
+
+  function buildSlideHTML(b) {
+    if (b.image_url) {
+      const clickAction = b.link_category
+        ? `onclick="slideShop('${b.link_category.replace(/'/g, "\\'")}')"`
+        : (b.link_url ? `onclick="window.location.href='${b.link_url}'"` : '');
+      return `
+        <div class="slide slide-custom" ${clickAction} style="padding:0; background:#0f172a;">
+          <img src="${b.image_url}" alt="${b.title || 'Banner'}" style="width:100%; height:100%; object-fit:cover; display:block; min-height:320px;">
+        </div>
+      `;
+    }
+    const bg = b.bg_color || 'linear-gradient(135deg,#ea580c 0%,#f97316 50%,#fb923c 100%)';
+    return `
+      <div class="slide" ${b.link_category ? `onclick="slideShop('${b.link_category}')"` : ''} style="background:${bg}">
+        <div class="slide-content">
+          <span class="slide-kicker">${b.kicker || ''}</span>
+          <h2>${b.title || ''}</h2>
+          <p>${b.subtitle || ''}</p>
+          <button class="slide-shop-btn">SHOP NOW <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="slide-visual"><i class="fas ${b.icon || 'fa-bolt'}"></i></div>
+      </div>
+    `;
+  }
+
+  function initHeroSlider() {
+    const track = document.getElementById('slidesTrack');
+    if (!track) return;
+    const realSlides = Array.from(track.querySelectorAll('.slide'));
+    if (realSlides.length === 0) return;
+    heroTotal = realSlides.length;
+
+    if (heroTotal > 1) {
+      const firstClone = realSlides[0].cloneNode(true);
+      const lastClone = realSlides[heroTotal - 1].cloneNode(true);
+      firstClone.classList.add('slide-clone');
+      lastClone.classList.add('slide-clone');
+      track.appendChild(firstClone);
+      track.insertBefore(lastClone, realSlides[0]);
+    }
+
+    const dotsContainer = document.getElementById('sliderDots');
+    if (dotsContainer) {
+      dotsContainer.innerHTML = '';
+      for (let i = 0; i < heroTotal; i++) {
+        const dot = document.createElement('button');
+        dot.className = 'slider-dot' + (i === 0 ? ' active' : '');
+        dot.setAttribute('aria-label', 'Slide ' + (i + 1));
+        dot.onclick = (e) => { e.stopPropagation(); goToSlide(i + 1); };
+        dotsContainer.appendChild(dot);
+      }
+    }
+
+    track.style.transition = 'none';
+    track.style.transform = `translateX(-100%)`;
+    setTimeout(() => {
+      track.style.transition = 'transform 0.7s cubic-bezier(0.25, 0.8, 0.25, 1)';
+    }, 50);
+
+    track.addEventListener('transitionend', () => {
+      if (heroIndex === heroTotal + 1) {
+        track.style.transition = 'none';
+        heroIndex = 1;
+        track.style.transform = `translateX(-100%)`;
+        void track.offsetWidth;
+        track.style.transition = 'transform 0.7s cubic-bezier(0.25, 0.8, 0.25, 1)';
+      } else if (heroIndex === 0) {
+        track.style.transition = 'none';
+        heroIndex = heroTotal;
+        track.style.transform = `translateX(-${heroTotal * 100}%)`;
+        void track.offsetWidth;
+        track.style.transition = 'transform 0.7s cubic-bezier(0.25, 0.8, 0.25, 1)';
+      }
+    });
+
+    startHeroAuto();
+  }
+
+  function goToSlide(index) {
+    const track = document.getElementById('slidesTrack');
+    if (!track || heroTotal === 0) return;
+    heroIndex = index;
+    track.style.transform = `translateX(-${heroIndex * 100}%)`;
+    const dotIndex = ((heroIndex - 1) % heroTotal + heroTotal) % heroTotal;
+    document.querySelectorAll('.slider-dot').forEach((d, i) => d.classList.toggle('active', i === dotIndex));
+    startHeroAuto();
+  }
+
+  function startHeroAuto() {
+    clearInterval(heroTimer);
+    heroTimer = setInterval(() => {
+      if (heroIndex >= heroTotal + 1) goToSlide(heroTotal + 1);
+      else goToSlide(heroIndex + 1);
+    }, HERO_DELAY);
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const adminBanners = await loadHeroBannersFromAdmin();
+    if (adminBanners && adminBanners.length > 0) {
+      const track = document.getElementById('slidesTrack');
+      if (track) track.innerHTML = adminBanners.map(buildSlideHTML).join('');
+    }
+    initHeroSlider();
+    const slider = document.getElementById('heroSlider');
+    if (slider) {
+      slider.addEventListener('mouseenter', () => clearInterval(heroTimer));
+      slider.addEventListener('mouseleave', startHeroAuto);
+    }
+  });
+})();
