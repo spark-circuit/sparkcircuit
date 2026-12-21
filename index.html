@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="google-site-verification" content="_XpY5pb-VB1wEYwk26I99zuiKNiKknnGR_cBUSb-am4" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f97316">
+<meta name="theme-color" content="#111827">
 
 <!-- PRIMARY SEO -->
 <title>Buy Genuine ESP32, Arduino, Sensors Online India | 24h Dispatch | SparkCircuit</title>
@@ -68,9 +68,10 @@
 </head>
 <body>
 
-<!-- HEADER -->
+<!-- ================= DARK HEADER ================= -->
 <header class="header">
   <div class="header-inner">
+
     <a href="index.html" class="brand">
       <img src="https://mrqvzmtdsohvzsnryogp.supabase.co/storage/v1/object/public/product-images/sparkcircuit-logo.jpeg" alt="SparkCircuit" class="brand-logo">
       <div class="brand-text">
@@ -82,20 +83,21 @@
     <div class="search-box-wrapper">
       <div class="search-box">
         <input type="text" id="searchInput" onkeyup="handleSearchInput()" onfocus="handleSearchFocus()" onblur="handleSearchBlur()" placeholder="Search Parts, Components, SKU..." autocomplete="off">
-        <i class="fas fa-search"></i>
+        <button class="search-btn-top" onclick="searchProducts()">Search</button>
       </div>
       <div id="searchSuggestions" class="search-suggestions"></div>
     </div>
 
     <div class="nav-icons">
-      <a href="index.html" class="nav-item" style="color:#f97316;"><i class="fas fa-home"></i><span>Home</span></a>
-      <a href="shop.html" class="nav-item"><i class="fas fa-store"></i><span>Shop</span></a>
-      <a href="about.html" class="nav-item"><i class="fas fa-circle-info"></i><span>About</span></a>
+      <a href="wishlist.html" class="nav-item wishlist-btn">
+        <i class="fas fa-heart"></i><span>Wishlist</span>
+        <span id="wishlistCount" class="cart-badge">0</span>
+      </a>
+
       <div class="user-dropdown">
         <div id="userNavContainer" onclick="toggleProfileMenu()" class="nav-item user-btn">
           <i class="fas fa-circle-user"></i>
-          <span id="navUserText">Account</span>
-          <i class="fas fa-chevron-down mini"></i>
+          <span id="navUserText">Login/Signup</span>
         </div>
         <div id="profileDropdown" class="dropdown">
           <div id="loggedInOptions" style="display:none;">
@@ -107,58 +109,176 @@
           </div>
         </div>
       </div>
-      <a href="wishlist.html" class="nav-item wishlist-btn" style="text-decoration:none;">
-        <i class="fas fa-heart"></i>
-        <span>Wishlist</span>
-        <span id="wishlistCount" class="cart-badge">0</span>
-      </a>
+
       <div class="nav-item cart-btn" onclick="toggleCart()">
-        <i class="fas fa-shopping-cart"></i>
-        <span>Cart</span>
+        <i class="fas fa-shopping-cart"></i><span>Cart</span>
         <span id="cartCount" class="cart-badge">0</span>
       </div>
     </div>
+
   </div>
 </header>
 
-<!-- CATEGORY STRIP -->
-<div class="cat-strip">
-  <div class="cat-strip-inner">
-    <a href="#products" onclick="filterCategory('All')">All Products</a>
-    <a href="#products" onclick="filterCategory('Microcontrollers')">Microcontrollers</a>
-    <a href="#products" onclick="filterCategory('Sensors')">Sensors</a>
-    <a href="#products" onclick="filterCategory('Power Supply')">Power Supply</a>
-    <a href="#products" onclick="filterCategory('Battery/BMS/Charger IC')">Battery/BMS</a>
-    <a href="#products" onclick="filterCategory('Interface Module')">Interface Module</a>
-    <a href="#products" onclick="filterCategory('Motor')">Motor</a>
-    <a href="#products" onclick="filterCategory('Servo & Stepper Motor')">Servo & Stepper</a>
-    <a href="#products" onclick="filterCategory('Display')">Display</a>
-    <a href="#products" onclick="filterCategory('Relay')">Relay</a>
-    <a href="#products" onclick="filterCategory('Wheels')">Wheels</a>
-    <a href="#products" onclick="filterCategory('Fan')">Fan</a>
-    <a href="#products" onclick="filterCategory('LEDs')">LEDs</a>
-    <a href="#products" onclick="filterCategory('Capacitor')">Capacitor</a>
-    <a href="#products" onclick="filterCategory('Resistor')">Resistor</a>
-    <a href="#products" onclick="filterCategory('Speakers')">Speakers</a>
-    <a href="#products" onclick="filterCategory('Audio & Amplifiers')">Audio & Amps</a>
-    <a href="#products" onclick="filterCategory('IoT Devices')">IoT Devices</a>
-  </div>
-</div>
+<!-- ================= DARK CATEGORY BAR ================= -->
+<nav class="category-nav">
+  <div class="category-nav-inner">
 
-<!-- MAIN PRODUCTS -->
+    <!-- Desktop: hover mega dropdown | Mobile: side drawer trigger -->
+    <div class="cat-dropdown-wrapper">
+      <button class="cat-dropdown-btn" id="catDrawerBtnDesktop">
+        <i class="fas fa-bars"></i> <span>CATEGORIES</span>
+        <i class="fas fa-chevron-down cat-arrow"></i>
+      </button>
+
+      <!-- DESKTOP MEGA DROPDOWN -->
+      <div id="megaCategoryMenu" class="mega-category-menu">
+        <div class="mega-cat-grid">
+          <a href="#products" onclick="filterCategory('All')"><i class="fas fa-layer-group"></i> All Products</a>
+          <a href="#products" onclick="filterCategory('Microcontrollers')"><i class="fas fa-microchip"></i> Microcontrollers</a>
+          <a href="#products" onclick="filterCategory('Sensors')"><i class="fas fa-satellite-dish"></i> Sensors</a>
+          <a href="#products" onclick="filterCategory('Power Supply')"><i class="fas fa-bolt"></i> Power Supply</a>
+          <a href="#products" onclick="filterCategory('Battery/BMS/Charger IC')"><i class="fas fa-battery-full"></i> Battery/BMS/Charger</a>
+          <a href="#products" onclick="filterCategory('Interface Module')"><i class="fas fa-plug"></i> Interface Module</a>
+          <a href="#products" onclick="filterCategory('Motor')"><i class="fas fa-gear"></i> Motor</a>
+          <a href="#products" onclick="filterCategory('Servo & Stepper Motor')"><i class="fas fa-cogs"></i> Servo & Stepper</a>
+          <a href="#products" onclick="filterCategory('Display')"><i class="fas fa-tv"></i> Display</a>
+          <a href="#products" onclick="filterCategory('Relay')"><i class="fas fa-toggle-on"></i> Relay</a>
+          <a href="#products" onclick="filterCategory('Wheels')"><i class="fas fa-circle-notch"></i> Wheels</a>
+          <a href="#products" onclick="filterCategory('Fan')"><i class="fas fa-fan"></i> Fan</a>
+          <a href="#products" onclick="filterCategory('LEDs')"><i class="fas fa-lightbulb"></i> LEDs</a>
+          <a href="#products" onclick="filterCategory('Capacitor')"><i class="fas fa-battery-half"></i> Capacitor</a>
+          <a href="#products" onclick="filterCategory('Resistor')"><i class="fas fa-wave-square"></i> Resistor</a>
+          <a href="#products" onclick="filterCategory('Speakers')"><i class="fas fa-volume-high"></i> Speakers</a>
+          <a href="#products" onclick="filterCategory('Audio & Amplifiers')"><i class="fas fa-music"></i> Audio & Amplifiers</a>
+          <a href="#products" onclick="filterCategory('IoT Devices')"><i class="fas fa-wifi"></i> IoT Devices</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILE: Drawer open button -->
+    <button class="cat-drawer-btn" id="catDrawerBtnMobile">
+      <i class="fas fa-bars"></i> <span>CATEGORIES</span>
+      <i class="fas fa-chevron-down cat-arrow"></i>
+    </button>
+
+    <div class="cat-nav-links">
+      <a href="track.html">Track Order</a>
+      <a href="shop.html">Shop</a>
+      <a href="blog.html">Blogs</a>
+      <a href="about.html">About Us</a>
+    </div>
+
+    <a href="https://wa.me/916374017186" target="_blank" class="cat-nav-chat">
+      <i class="fas fa-headset"></i> <span>Chat with Us</span>
+    </a>
+
+  </div>
+</nav>
+
+<!-- ================= MOBILE SIDE DRAWER ================= -->
+<div class="cat-drawer-overlay" id="catDrawerOverlay"></div>
+<aside class="cat-drawer" id="catDrawer">
+  <div class="cat-drawer-head">
+    <h3>Menu</h3>
+    <button class="cat-drawer-close" id="catDrawerClose">✕</button>
+  </div>
+  <div class="cat-drawer-body">
+    <a href="#products" onclick="filterCategory('All')"><i class="fas fa-layer-group"></i> All Products <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Microcontrollers')"><i class="fas fa-microchip"></i> Microcontrollers <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Sensors')"><i class="fas fa-satellite-dish"></i> Sensors <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Power Supply')"><i class="fas fa-bolt"></i> Power Supply <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Battery/BMS/Charger IC')"><i class="fas fa-battery-full"></i> Battery/BMS/Charger <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Interface Module')"><i class="fas fa-plug"></i> Interface Module <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Motor')"><i class="fas fa-gear"></i> Motor <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Servo & Stepper Motor')"><i class="fas fa-cogs"></i> Servo & Stepper <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Display')"><i class="fas fa-tv"></i> Display <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Relay')"><i class="fas fa-toggle-on"></i> Relay <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Wheels')"><i class="fas fa-circle-notch"></i> Wheels <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Fan')"><i class="fas fa-fan"></i> Fan <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('LEDs')"><i class="fas fa-lightbulb"></i> LEDs <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Capacitor')"><i class="fas fa-battery-half"></i> Capacitor <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Resistor')"><i class="fas fa-wave-square"></i> Resistor <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Speakers')"><i class="fas fa-volume-high"></i> Speakers <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('Audio & Amplifiers')"><i class="fas fa-music"></i> Audio & Amplifiers <i class="fas fa-chevron-right"></i></a>
+    <a href="#products" onclick="filterCategory('IoT Devices')"><i class="fas fa-wifi"></i> IoT Devices <i class="fas fa-chevron-right"></i></a>
+
+    <div class="cat-drawer-divider"></div>
+
+    <a href="shop.html"><i class="fas fa-store"></i> Shop</a>
+    <a href="track.html"><i class="fas fa-truck"></i> Track Order</a>
+    <a href="blog.html"><i class="fas fa-newspaper"></i> Blogs</a>
+    <a href="about.html"><i class="fas fa-circle-info"></i> About Us</a>
+    <a href="wishlist.html"><i class="far fa-heart"></i> My Wishlist</a>
+    <a href="javascript:void(0)" onclick="openLoginModal(); closeCatDrawer();"><i class="far fa-user"></i> Login / Signup</a>
+  </div>
+</aside>
+
+<!-- ================= MAIN + HERO SLIDER ================= -->
 <div class="main">
-  <div class="banners">
-    <div class="banner dark">
-      <h2>⚡ Spark Your Creation</h2>
-      <p>Global Component Sourcing</p>
+
+  <div class="hero-slider" id="heroSlider">
+    <button class="slider-arrow left" onclick="prevSlide()" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+    <button class="slider-arrow right" onclick="nextSlide()" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+
+    <!-- Slides dynamically rendered from Admin Banner Settings (Fallback to default if none) -->
+    <div class="slides-track" id="slidesTrack">
+      <div class="slide slide-orange" onclick="slideShop('Microcontrollers')">
+        <div class="slide-content">
+          <span class="slide-kicker">⚡ Spark Your Creation</span>
+          <h2>Microcontrollers &amp; Development Boards</h2>
+          <p>Arduino, ESP32, Raspberry Pi and more — 100% genuine, ready to ship.</p>
+          <ul class="slide-bullets">
+            <li>Wide Range</li><li>Genuine Parts</li><li>24h Dispatch</li>
+          </ul>
+          <button class="slide-shop-btn">SHOP NOW <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="slide-visual"><i class="fas fa-microchip"></i></div>
+      </div>
+
+      <div class="slide slide-dark" onclick="slideShop('Sensors')">
+        <div class="slide-content">
+          <span class="slide-kicker">🔧 Industrial Grade</span>
+          <h2>Sensors &amp; Modules</h2>
+          <p>Temperature, motion, gas, ultrasonic — everything in one place.</p>
+          <ul class="slide-bullets">
+            <li>Tested &amp; Verified</li><li>Bulk Discounts</li><li>Fast Delivery</li>
+          </ul>
+          <button class="slide-shop-btn">SHOP NOW <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="slide-visual"><i class="fas fa-satellite-dish"></i></div>
+      </div>
+
+      <div class="slide slide-delivery" onclick="slideShop('All')">
+        <div class="slide-content">
+          <span class="slide-kicker">🚚 Express Delivery</span>
+          <h2>Free Shipping Above ₹499</h2>
+          <p>Order today, dispatched within 24 hours. All India delivery in 3-5 days.</p>
+          <ul class="slide-bullets">
+            <li>24h Dispatch</li><li>Free Above ₹499</li><li>COD Available</li>
+          </ul>
+          <button class="slide-shop-btn">SHOP NOW <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="slide-visual"><i class="fas fa-truck-fast"></i></div>
+      </div>
+
+      <div class="slide slide-blue" onclick="slideShop('Audio & Amplifiers')">
+        <div class="slide-content">
+          <span class="slide-kicker">🔊 Premium Audio</span>
+          <h2>Audio &amp; Amplifiers</h2>
+          <p>Bluetooth amplifiers, speakers and audio modules — high quality sound.</p>
+          <ul class="slide-bullets">
+            <li>Bluetooth 5.0</li><li>High Power</li><li>Best Price</li>
+          </ul>
+          <button class="slide-shop-btn">SHOP NOW <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="slide-visual"><i class="fas fa-volume-high"></i></div>
+      </div>
     </div>
-    <div class="banner orange">
-      <h2>🚚 Express Delivery</h2>
-      <p>Free Shipping Above ₹499</p>
-    </div>
+
+    <div class="slider-dots" id="sliderDots"></div>
   </div>
 
-  <h2 class="section-title" id="products">Trending Electronics & Hardware</h2>
+  <h2 class="section-title" id="products">Trending Electronics &amp; Hardware</h2>
   <div id="dbProductGrid" class="product-grid">
     <p style="text-align:center; grid-column:1/-1; color:#94a3b8;">Loading inventory...</p>
   </div>
@@ -296,6 +416,7 @@
       <a href="index.html">Home</a>
       <a href="shop.html">Shop</a>
       <a href="about.html">About</a>
+      <a href="blog.html">Blogs</a>
     </div>
     <div class="footer-col">
       <h4>Policies</h4>
