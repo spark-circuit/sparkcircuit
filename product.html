@@ -1085,7 +1085,7 @@
           <h1 class="pd-main-title">${p.name}</h1>
 
           <div class="pd-meta-list">
-            <div><strong>Brand:</strong> SparkCircuit</div>
+            <div><strong>Brand:</strong> GENERIC</div>
             <div><strong>SKU:</strong> SPC-${p.id}</div>
             <div><strong>Availability:</strong> <span style="color:${inStock?'#16a34a':'#dc2626'};font-weight:700;">${availabilityText}</span></div>
           </div>
@@ -1143,15 +1143,16 @@
     document.getElementById('pdTabsSection').style.display = 'block';
     document.getElementById('shareSection').style.display = 'flex';
 
-    if (inStock) {
-      const mob = document.getElementById('mobileStickyBar');
-      if (mob) {
-        mob.style.display = 'flex';
-        document.getElementById('mobStickyPrice').innerText = `₹${p.price}`;
-        document.getElementById('mobAddCartBtn').onclick = () => addToCartFromDetail(p.id);
-        document.getElementById('mobBuyBtn').onclick = () => buyNowFromDetail();
-      }
-    }
+   if (inStock) {
+  const mob = document.getElementById('mobileStickyBar');
+  // Sirf mobile screen par hi dikhao (width <= 768px)
+  if (mob && window.innerWidth <= 768) {
+    mob.style.display = 'flex';
+    document.getElementById('mobStickyPrice').innerText = `₹${p.price}`;
+    document.getElementById('mobAddCartBtn').onclick = () => addToCartFromDetail(p.id);
+    document.getElementById('mobBuyBtn').onclick = () => buyNowFromDetail();
+  }
+}
 
     loadReviews(p.id);
     loadRelatedProducts(p.id, p.category);
