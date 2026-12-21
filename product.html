@@ -824,6 +824,7 @@ function showLoginRequiredModal(actionMessage = 'to continue') {
       recent = recent.filter(p => p.id !== product.id);
       recent.unshift({
         id: product.id,
+        slug: product.slug,   // 👈 slug bhi save
         name: product.name,
         price: product.price,
         original_price: product.original_price,
@@ -838,13 +839,19 @@ function showLoginRequiredModal(actionMessage = 'to continue') {
     }
   }
 
+  // ============================================================
+  // CLEAN PRODUCT URL (slug-based, NO numeric ID)
+  // ============================================================
   function getCleanProductUrl(product) {
+    if (product && product.slug) {
+      return `/products/${product.slug}`;
+    }
     const slug = String(product?.name || '')
       .toLowerCase()
       .trim()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
-    return `/products/${slug}-${product.id}`;
+    return `/products/${slug}`;
   }
 
   function renderRecentlyViewed(currentProductId) {
@@ -890,140 +897,165 @@ function showLoginRequiredModal(actionMessage = 'to continue') {
   }
 
   // ============================================================
-  // LOAD PRODUCT DETAILS
+  // LOAD PRODUCT DETAILS (SLUG-BASED + SSR + LEGACY REDIRECT)
   // ============================================================
   async function loadProductDetails() {
-  const params = new URLSearchParams(window.location.search);
-
-const pathMatch = window.location.pathname.match(/-(\d+)\/?$/);
-
-const productId = params.get('id') || (pathMatch ? pathMatch[1] : null);
+    const params = new URLSearchParams(window.location.search);
+    const pathname = window.location.pathname;
     const container = document.getElementById('productDetailContent');
 
-    if (!productId) {
-      container.innerHTML = `<h3 style="color:#ef4444;text-align:center;">Product Not Found!</h3>`;
-      return;
-    }
+    // 1️⃣ SSR data pehle check karo
+    let p = window.__SPARKCIRCUIT_PRODUCT__ || null;
 
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/products?id=eq.${productId}`, {
-        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
-      });
-      const data = await res.json();
+    // 2️⃣ Agar SSR data nahi (direct product.html open), to slug/ID se fetch
+    if (!p) {
+      let productId = params.get('id');
+      let slug = null;
 
-      if (!data || data.length === 0) {
-        container.innerHTML = `<h3 style="color:#ef4444;text-align:center;">Product Not Found!</h3>`;
+      const productsPathMatch = pathname.match(/^\/products\/(.+?)\/?$/);
+      if (productsPathMatch) {
+        const raw = productsPathMatch[1];
+        const legacyMatch = raw.match(/^(.*)-(\d+)$/);
+        if (legacyMatch && !productId) {
+          productId = legacyMatch[2];
+          slug = legacyMatch[1];
+        } else {
+          slug = raw;
+        }
+      }
+
+      try {
+        let data = null;
+
+        if (slug) {
+          const res = await fetch(
+            `${SUPABASE_URL}/rest/v1/products?slug=eq.${encodeURIComponent(slug)}`,
+            { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }
+          );
+          data = await res.json();
+        }
+
+        if ((!data || data.length === 0) && productId) {
+          const res = await fetch(
+            `${SUPABASE_URL}/rest/v1/products?id=eq.${productId}`,
+            { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }
+          );
+          data = await res.json();
+        }
+
+        if (!data || data.length === 0) {
+          container.innerHTML = `<h3 style="color:#ef4444;text-align:center;">Product Not Found!</h3>`;
+          return;
+        }
+
+        p = data[0];
+      } catch (err) {
+        console.error('Product fetch error:', err);
+        container.innerHTML = `<h3 style="color:#ef4444;text-align:center;">Error loading product!</h3>`;
         return;
       }
+    }
 
-      const p = data[0];
-      // Redirect old product URL to clean SEO URL
-if (
-  window.location.pathname === '/product.html' &&
-  params.get('id')
-) {
-  const slug = String(p.name)
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    // 3️⃣ Legacy URL → clean URL redirect (client-side fallback)
+    if (p && p.slug) {
+      const cleanUrl = `/products/${p.slug}`;
+      const isLegacyHtml = pathname === '/product.html' && params.get('id');
+      const isLegacyProductsPath = /^\/products\/.+-(\d+)\/?$/.test(pathname);
 
-  const cleanUrl = `/products/${slug}-${p.id}`;
-
-  window.location.replace(cleanUrl);
-  return;
-}
-      saveRecentlyViewed(p);
-      window.currentProduct = p;
-      
-      let allImages = [];
-      if (p.image && p.image.trim() !== '') allImages.push(p.image);
-      if (Array.isArray(p.images)) {
-        p.images.forEach(img => {
-          if (img && img.trim() !== '' && !allImages.includes(img)) allImages.push(img);
-        });
+      if ((isLegacyHtml || isLegacyProductsPath) && pathname !== cleanUrl) {
+        window.location.replace(cleanUrl);
+        return;
       }
-      if (allImages.length === 0) allImages.push(DEFAULT_IMG);
-      
-      const mainImg = allImages[0];
-      const discount = p.original_price && p.original_price > p.price
-        ? Math.round(((p.original_price - p.price) / p.original_price) * 100) : 0;
-      
-      let stockClass = 'in';
-      let stockText = '';
-      if (p.stock_quantity !== undefined && p.stock_quantity !== null) {
-        if (p.stock_quantity > 5) {
-          stockClass = 'in';
-          stockText = `✅ In Stock — ${p.stock_quantity} available`;
-        } else if (p.stock_quantity > 0) {
-          stockClass = 'low';
-          stockText = `🔥 Hurry! Only ${p.stock_quantity} left in stock`;
-        } else {
-          stockClass = 'out';
-          stockText = `❌ Out of Stock`;
-        }
+    }
+
+    // 4️⃣ Render (pehle jaisa hi)
+    saveRecentlyViewed(p);
+    window.currentProduct = p;
+    
+    let allImages = [];
+    if (p.image && p.image.trim() !== '') allImages.push(p.image);
+    if (Array.isArray(p.images)) {
+      p.images.forEach(img => {
+        if (img && img.trim() !== '' && !allImages.includes(img)) allImages.push(img);
+      });
+    }
+    if (allImages.length === 0) allImages.push(DEFAULT_IMG);
+    
+    const mainImg = allImages[0];
+    const discount = p.original_price && p.original_price > p.price
+      ? Math.round(((p.original_price - p.price) / p.original_price) * 100) : 0;
+    
+    let stockClass = 'in';
+    let stockText = '';
+    if (p.stock_quantity !== undefined && p.stock_quantity !== null) {
+      if (p.stock_quantity > 5) {
+        stockClass = 'in';
+        stockText = `✅ In Stock — ${p.stock_quantity} available`;
+      } else if (p.stock_quantity > 0) {
+        stockClass = 'low';
+        stockText = `🔥 Hurry! Only ${p.stock_quantity} left in stock`;
       } else {
-        stockText = p.in_stock ? '✅ In Stock' : '❌ Out of Stock';
+        stockClass = 'out';
+        stockText = `❌ Out of Stock`;
       }
-      
-      // Update breadcrumbs
-      document.getElementById('bcCurrentPage').innerText = p.name.length > 30 ? p.name.substring(0, 30) + '...' : p.name;
-      
-      // Update tab contentconst descEl = document.getElementById('pdDescription');
-      document.getElementById('pdDescription').innerHTML = formatProductDescription(p.description);
-      document.getElementById('pdSpecCat').innerText = p.category || 'Electronics';
+    } else {
+      stockText = p.in_stock ? '✅ In Stock' : '❌ Out of Stock';
+    }
+    
+    document.getElementById('bcCurrentPage').innerText = p.name.length > 30 ? p.name.substring(0, 30) + '...' : p.name;
+    document.getElementById('pdDescription').innerHTML = formatProductDescription(p.description);
+    document.getElementById('pdSpecCat').innerText = p.category || 'Electronics';
 
-      // Render main card
-      container.innerHTML = `
-        <div class="pd-card">
-          <div class="pd-grid">
-            
-            <!-- IMAGE GALLERY -->
-            <div class="pd-gallery">
-              <div class="pd-main-image">
-                <img id="mainProductImage" src="${mainImg}" alt="${p.name}" onerror="this.src='${DEFAULT_IMG}'">
+    container.innerHTML = `
+      <div class="pd-card">
+        <div class="pd-grid">
+          
+          <!-- IMAGE GALLERY -->
+          <div class="pd-gallery">
+            <div class="pd-main-image">
+              <img id="mainProductImage" src="${mainImg}" alt="${p.name}" onerror="this.src='${DEFAULT_IMG}'">
+            </div>
+            ${allImages.length > 1 ? `
+              <div class="pd-thumbnails">
+                ${allImages.map((img, idx) => `
+                  <button class="pd-thumb ${idx === 0 ? 'active' : ''}" onclick="changeMainImage('${img}', this)">
+                    <img src="${img}" alt="View ${idx + 1}" onerror="this.src='${DEFAULT_IMG}'">
+                  </button>
+                `).join('')}
               </div>
-              ${allImages.length > 1 ? `
-                <div class="pd-thumbnails">
-                  ${allImages.map((img, idx) => `
-                    <button class="pd-thumb ${idx === 0 ? 'active' : ''}" onclick="changeMainImage('${img}', this)">
-                      <img src="${img}" alt="View ${idx + 1}" onerror="this.src='${DEFAULT_IMG}'">
-                    </button>
-                  `).join('')}
-                </div>
-              ` : ''}
+            ` : ''}
+          </div>
+          
+          <!-- INFO SECTION -->
+          <div class="pd-info">
+            <span class="pd-category">${p.category || 'Electronics'}</span>
+            
+            <h1 class="pd-title">${p.name}</h1>
+            
+            <div class="pd-rating">
+              <span class="stars">⭐⭐⭐⭐⭐</span>
+              <span>4.8 | Trusted by 500+ customers</span>
             </div>
             
-            <!-- INFO SECTION -->
-            <div class="pd-info">
-              <span class="pd-category">${p.category || 'Electronics'}</span>
-              
-              <h1 class="pd-title">${p.name}</h1>
-              
-              <div class="pd-rating">
-                <span class="stars">⭐⭐⭐⭐⭐</span>
-                <span>4.8 | Trusted by 500+ customers</span>
+            <div class="pd-price-section">
+              <span class="pd-price">₹${p.price}</span>
+              ${p.original_price && p.original_price > p.price ? `<span class="pd-mrp">₹${p.original_price}</span>` : ''}
+              ${discount > 0 ? `<span class="pd-discount">${discount}% OFF</span>` : ''}
+            </div>
+            
+            <div class="pd-stock ${stockClass}">
+              ${stockText}
+            </div>
+            
+            <div class="pd-delivery">
+              <i class="fas fa-truck-fast"></i>
+              <div>
+                <div class="title">🚚 Free Delivery Available</div>
+                <div class="date">Order today, get it by <strong>${calculateDeliveryDate().maxDate}</strong></div>
               </div>
-              
-              <div class="pd-price-section">
-                <span class="pd-price">₹${p.price}</span>
-                ${p.original_price && p.original_price > p.price ? `<span class="pd-mrp">₹${p.original_price}</span>` : ''}
-                ${discount > 0 ? `<span class="pd-discount">${discount}% OFF</span>` : ''}
-              </div>
-              
-              <div class="pd-stock ${stockClass}">
-                ${stockText}
-              </div>
-              
-              <div class="pd-delivery">
-                <i class="fas fa-truck-fast"></i>
-                <div>
-                  <div class="title">🚚 Free Delivery Available</div>
-                  <div class="date">Order today, get it by <strong>${calculateDeliveryDate().maxDate}</strong></div>
-                </div>
-              </div>
+            </div>
 
-             <!-- OFFERS BOX -->
+           <!-- OFFERS BOX -->
 <div style="background: #f0fdf4; border: 1px dashed #22c55e; border-radius: 10px; padding: 12px 15px; margin-bottom: 20px;">
   <div style="color: #166534; font-weight: 700; font-size: 0.9rem; margin-bottom: 5px;"><i class="fas fa-tags"></i> Available Offers</div>
   <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: #15803d; line-height: 1.6;">
@@ -1031,36 +1063,31 @@ if (
     <li><i class="fas fa-truck"></i> <strong>Free Delivery</strong> on orders above ₹499</li>
   </ul>
 </div>
-              
-              ${p.in_stock
-                ? `<div class="pd-buttons">
-                     <button onclick="addToCartFromDetail(${p.id}, this)" class="pd-btn pd-btn-cart"><i class="fas fa-cart-plus"></i> Add to Cart</button>
-                     <button onclick="buyNowFromDetail(${p.id})" class="pd-btn pd-btn-buy"><i class="fas fa-bolt"></i> Buy Now</button>
-                   </div>`
-                : `<button disabled style="width:100%;padding:16px;background:#cbd5e1;color:#64748b;border:none;border-radius:12px;font-weight:700;cursor:not-allowed;">❌ Out of Stock</button>`
-              }
-              
-              <div class="pd-trust">
-                <div class="pd-trust-item"><i class="fas fa-shield-alt"></i><span>100% Genuine</span></div>
-                <div class="pd-trust-item"><i class="fas fa-rotate-left"></i><span>7-Day Return</span></div>
-                <div class="pd-trust-item"><i class="fas fa-lock"></i><span>Secure Payment</span></div>
-              </div>
+            
+            ${p.in_stock
+              ? `<div class="pd-buttons">
+                   <button onclick="addToCartFromDetail(${p.id}, this)" class="pd-btn pd-btn-cart"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+                   <button onclick="buyNowFromDetail(${p.id})" class="pd-btn pd-btn-buy"><i class="fas fa-bolt"></i> Buy Now</button>
+                 </div>`
+              : `<button disabled style="width:100%;padding:16px;background:#cbd5e1;color:#64748b;border:none;border-radius:12px;font-weight:700;cursor:not-allowed;">❌ Out of Stock</button>`
+            }
+            
+            <div class="pd-trust">
+              <div class="pd-trust-item"><i class="fas fa-shield-alt"></i><span>100% Genuine</span></div>
+              <div class="pd-trust-item"><i class="fas fa-rotate-left"></i><span>7-Day Return</span></div>
+              <div class="pd-trust-item"><i class="fas fa-lock"></i><span>Secure Payment</span></div>
             </div>
           </div>
         </div>
-      `;
+      </div>
+    `;
 
-      document.getElementById('pdTabsSection').style.display = 'block';
-      document.getElementById('shareSection').style.display = 'block';
+    document.getElementById('pdTabsSection').style.display = 'block';
+    document.getElementById('shareSection').style.display = 'block';
 
-      loadReviews(p.id);
-      loadRelatedProducts(p.id, p.category);
-      renderRecentlyViewed(p.id);
-
-    } catch (err) {
-      console.error('Error:', err);
-      container.innerHTML = `<h3 style="color:#ef4444;text-align:center;">Error loading product!</h3>`;
-    }
+    loadReviews(p.id);
+    loadRelatedProducts(p.id, p.category);
+    renderRecentlyViewed(p.id);
   }
 
   function changeMainImage(imgUrl, btn) {
@@ -1088,7 +1115,6 @@ if (
 
       if (!reviews || reviews.length === 0) {
         container.innerHTML = '<p style="color:#64748b;text-align:center;padding:20px;">No reviews yet. Be the first to review!</p>';
-         // Update schema without rating
         if (window.currentProduct) {
           updateProductSchema(window.currentProduct, 0, 0);
         }
@@ -1096,7 +1122,6 @@ if (
       }
 
       const avg = reviews.reduce((a, r) => a + r.rating, 0) / reviews.length;
-            // Update schema with rating data
       if (window.currentProduct) {
         updateProductSchema(window.currentProduct, avg, reviews.length);
       }
@@ -1197,11 +1222,17 @@ if (
   async function openReviewModal() {
     const { data: { session } } = await _supabase.auth.getSession();
     if (!session?.user?.email) {
-  showLoginRequiredModal('to write a review');
-  return;
-}
+      showLoginRequiredModal('to write a review');
+      return;
+    }
 
-    const productId = new URLSearchParams(window.location.search).get('id');
+    // ✅ ID URL se nahi, window.currentProduct se lo
+    const productId = window.currentProduct?.id;
+    if (!productId) {
+      showToast('Product not loaded, please refresh.', 'error');
+      return;
+    }
+
     const rating = prompt('Rate this product (1-5 stars):');
     if (!rating || rating < 1 || rating > 5) { showToast('Please enter a rating between 1 and 5', 'error'); return; }
 
@@ -1229,7 +1260,7 @@ if (
       });
 
       if (res.ok) {
-       showToast('Thank you for your review!');
+        showToast('Thank you for your review!');
         loadReviews(productId);
       } else {
         showToast('Failed to submit review', 'error');
@@ -1278,7 +1309,7 @@ if (
         btn.style.background = '';
       }, 2000);
     }).catch(err => {
-     showToast('Failed to copy link', 'error');
+      showToast('Failed to copy link', 'error');
     });
   }
 
@@ -1307,7 +1338,6 @@ function addToCartFromDetail(id, btnElement) {
     
     localStorage.setItem('sc_cart', JSON.stringify(cart));
     
-    // Cart Badge Update
     const totalItems = cart.reduce((a, i) => a + i.qty, 0);
     const badge = document.getElementById('cartCount');
     if (badge) {
@@ -1315,7 +1345,6 @@ function addToCartFromDetail(id, btnElement) {
       badge.style.display = totalItems > 0 ? 'inline-block' : 'none';
     }
 
-    // Flying Star Animation aur Button Update
     if (btnElement) {
       flyToCart(btnElement);
       const originalHTML = btnElement.innerHTML;
@@ -1340,7 +1369,7 @@ function addToCartFromDetail(id, btnElement) {
     })
     .then(res => res.json())
     .then(data => {
-     if (!data || data.length === 0) { showToast('Product not found', 'error'); return; }
+      if (!data || data.length === 0) { showToast('Product not found', 'error'); return; }
       
       const p = data[0];
       let cart = JSON.parse(localStorage.getItem('sc_cart')) || [];
@@ -1357,13 +1386,11 @@ function addToCartFromDetail(id, btnElement) {
     })
     .catch(err => {
       console.error('Buy now failed:', err);
-     showToast('Failed', 'error');
+      showToast('Failed', 'error');
     });
   }
-    // ============================================================
-  // 🎯 UPDATE SCHEMA WITH REAL PRODUCT DATA (For Google Rich Snippets)
-  // ============================================================
-    function updateProductSchema(product, avgRating, reviewCount) {
+
+  function updateProductSchema(product, avgRating, reviewCount) {
     const schemaEl = document.getElementById('productSchema');
     if (!schemaEl) return;
     
@@ -1437,7 +1464,6 @@ function addToCartFromDetail(id, btnElement) {
       }
     };
     
-    // Add rating ONLY if real reviews exist (Google policy compliant)
     if (avgRating > 0 && reviewCount > 0) {
       schema.aggregateRating = {
         "@type": "AggregateRating",
@@ -1449,8 +1475,8 @@ function addToCartFromDetail(id, btnElement) {
     }
     
     schemaEl.textContent = JSON.stringify(schema, null, 2);
-    console.log('✅ Product schema updated:', schema.name);
   }
+
 function formatProductDescription(text) {
   if (!text) return '<p style="color:#64748b;">High-performance tested electronic component from SparkCircuit.</p>';
   
@@ -1507,16 +1533,14 @@ function formatProductDescription(text) {
   document.addEventListener('DOMContentLoaded', loadProductDetails);
 
   document.addEventListener('DOMContentLoaded', () => {
-  // Page load hote hi cart badge update karo
-  const cart = JSON.parse(localStorage.getItem('sc_cart')) || [];
-  const totalItems = cart.reduce((a, i) => a + i.qty, 0);
-  const badge = document.getElementById('cartCount');
-  if (badge) {
-    badge.innerText = totalItems;
-    badge.style.display = totalItems > 0 ? 'inline-block' : 'none';
-  }
-});
- 
+    const cart = JSON.parse(localStorage.getItem('sc_cart')) || [];
+    const totalItems = cart.reduce((a, i) => a + i.qty, 0);
+    const badge = document.getElementById('cartCount');
+    if (badge) {
+      badge.innerText = totalItems;
+      badge.style.display = totalItems > 0 ? 'inline-block' : 'none';
+    }
+  });
 </script>
 </body>
 </html>
