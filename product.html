@@ -7,7 +7,7 @@
 
 <title>Product Details | SparkCircuit</title>
 <meta name="description" content="Buy genuine electronic components online from SparkCircuit with fast shipping across India.">
-<link rel="canonical" href="https://sparkcircuit.in/products">
+<link rel="canonical" href="https://sparkcircuit.in/">
 
 <link rel="icon" type="image/jpeg" href="https://mrqvzmtdsohvzsnryogp.supabase.co/storage/v1/object/public/product-images/sparkcircuit-logo.jpeg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,14 +17,14 @@
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/style.css">
 
 <style>
-/* ============ PRODUCT PAGE PREMIUM STYLES (QUARTZ INSPIRED) ============ */
+/* ============ PRODUCT PAGE ONLY (SCOPED) ============ */
 .pd-breadcrumb-bar {
   background: #fff;
   border-bottom: 1px solid var(--border);
-  padding: 14px 20px;
+  padding: 12px 20px;
 }
 .pd-breadcrumb-inner {
   max-width: 1280px;
@@ -42,11 +42,7 @@
   font-size: 0.82rem;
   color: #64748b;
 }
-.pd-crumb-links a {
-  color: #475569;
-  text-decoration: none;
-  font-weight: 500;
-}
+.pd-crumb-links a { color: #475569; text-decoration: none; font-weight: 500; }
 .pd-crumb-links a:hover { color: var(--orange); }
 .pd-crumb-links i { font-size: 0.6rem; color: #cbd5e1; }
 .pd-crumb-current {
@@ -58,27 +54,25 @@
   text-overflow: ellipsis;
 }
 
-/* Main Wrapper */
 .pd-page-wrap {
   max-width: 1280px;
-  margin: 24px auto 60px;
+  margin: 22px auto 60px;
   padding: 0 20px;
 }
 
-/* Top Product Card */
 .pd-hero-card {
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 28px;
+  padding: 26px;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
   display: grid;
   grid-template-columns: 1fr 1.05fr;
-  gap: 36px;
+  gap: 32px;
   align-items: start;
 }
 
-/* Left: Image Gallery Slider */
+/* Gallery */
 .pd-gallery-wrap {
   position: relative;
   background: #f8fafc;
@@ -102,7 +96,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 18px;
 }
 .pd-gallery-slide img {
   max-width: 100%;
@@ -110,11 +104,8 @@
   object-fit: contain;
   transition: transform 0.3s ease;
 }
-.pd-gallery-wrap:hover .pd-gallery-slide img {
-  transform: scale(1.04);
-}
+.pd-gallery-wrap:hover .pd-gallery-slide img { transform: scale(1.04); }
 
-/* Slider Arrows (Only when >1 images) */
 .pd-slide-arrow {
   position: absolute;
   top: 50%;
@@ -134,11 +125,7 @@
   transition: 0.2s;
   font-size: 0.85rem;
 }
-.pd-slide-arrow:hover {
-  background: var(--orange);
-  color: #fff;
-  border-color: var(--orange);
-}
+.pd-slide-arrow:hover { background: var(--orange); color: #fff; border-color: var(--orange); }
 .pd-slide-arrow.prev { left: 12px; }
 .pd-slide-arrow.next { right: 12px; }
 
@@ -153,7 +140,6 @@
   padding: 5px 12px;
   border-radius: 6px;
   z-index: 4;
-  box-shadow: 0 4px 12px rgba(249,115,22,0.3);
 }
 .pd-gallery-dots {
   position: absolute;
@@ -172,17 +158,10 @@
   cursor: pointer;
   transition: 0.2s;
 }
-.pd-gallery-dot.active {
-  background: var(--orange);
-  width: 22px;
-  border-radius: 10px;
-}
+.pd-gallery-dot.active { background: var(--orange); width: 22px; border-radius: 10px; }
 
-/* Right: Info Column */
-.pd-info-wrap {
-  display: flex;
-  flex-direction: column;
-}
+/* Info Column */
+.pd-info-wrap { display: flex; flex-direction: column; }
 .pd-cat-tag {
   display: inline-block;
   background: #fff7ed;
@@ -199,53 +178,38 @@
 }
 .pd-main-title {
   font-family: 'Poppins', sans-serif;
-  font-size: 1.5rem;
+  font-size: 1.48rem;
   font-weight: 700;
   color: var(--dark);
   line-height: 1.32;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
-
-/* Quartz-style Meta Info (Brand, SKU, Availability) */
 .pd-meta-list {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   font-size: 0.86rem;
   color: #475569;
-  margin-bottom: 16px;
+  margin-bottom: 15px;
 }
-.pd-meta-list strong {
-  color: var(--dark);
-  font-weight: 600;
-}
+.pd-meta-list strong { color: var(--dark); font-weight: 600; }
 
-/* Price Box */
 .pd-price-panel {
   background: #f8fafc;
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px 20px;
-  margin-bottom: 18px;
+  padding: 15px 18px;
+  margin-bottom: 16px;
 }
-.pd-price-line {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
-}
+.pd-price-line { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .pd-current-price {
   font-family: 'Poppins', sans-serif;
-  font-size: 2rem;
+  font-size: 1.95rem;
   font-weight: 800;
   color: var(--dark);
   line-height: 1;
 }
-.pd-old-price {
-  font-size: 1.05rem;
-  color: #94a3b8;
-  text-decoration: line-through;
-}
+.pd-old-price { font-size: 1.02rem; color: #94a3b8; text-decoration: line-through; }
 .pd-save-tag {
   background: #dcfce7;
   color: #15803d;
@@ -254,25 +218,16 @@
   padding: 3px 10px;
   border-radius: 6px;
 }
-.pd-tax-text {
-  font-size: 0.76rem;
-  color: #64748b;
-  margin-top: 6px;
-}
+.pd-tax-text { font-size: 0.76rem; color: #64748b; margin-top: 5px; }
 
-/* Quantity & Action Buttons (Original Dark + Orange Style) */
 .pd-qty-container {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: 14px;
   flex-wrap: wrap;
 }
-.pd-qty-title {
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: var(--dark);
-}
+.pd-qty-title { font-size: 0.86rem; font-weight: 700; color: var(--dark); }
 .pd-qty-box {
   display: inline-flex;
   align-items: center;
@@ -283,7 +238,7 @@
 }
 .pd-qty-btn {
   width: 36px;
-  height: 38px;
+  height: 36px;
   border: none;
   background: transparent;
   font-size: 1.1rem;
@@ -293,12 +248,12 @@
 }
 .pd-qty-btn:hover { background: #f1f5f9; color: var(--orange); }
 .pd-qty-num {
-  width: 44px;
-  height: 38px;
+  width: 42px;
+  height: 36px;
   border: none;
   text-align: center;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   color: var(--dark);
   outline: none;
 }
@@ -307,17 +262,17 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .pd-btn-cart {
-  padding: 14px;
+  padding: 13px;
   border-radius: 10px;
   border: none;
   background: var(--dark);
   color: #fff;
   font-family: 'Poppins', sans-serif;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -325,20 +280,16 @@
   gap: 8px;
   transition: 0.25s;
 }
-.pd-btn-cart:hover {
-  background: var(--dark-2);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(15,23,42,0.2);
-}
+.pd-btn-cart:hover { background: var(--dark-2); transform: translateY(-2px); }
 .pd-btn-buy {
-  padding: 14px;
+  padding: 13px;
   border-radius: 10px;
   border: none;
   background: linear-gradient(135deg, var(--orange), var(--orange-dark));
   color: #fff;
   font-family: 'Poppins', sans-serif;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -347,13 +298,10 @@
   transition: 0.25s;
   box-shadow: 0 6px 16px rgba(249,115,22,0.3);
 }
-.pd-btn-buy:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(249,115,22,0.45);
-}
+.pd-btn-buy:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(249,115,22,0.45); }
 .pd-btn-oos {
   grid-column: 1 / -1;
-  padding: 14px;
+  padding: 13px;
   border-radius: 10px;
   border: none;
   background: #cbd5e1;
@@ -362,7 +310,6 @@
   cursor: not-allowed;
 }
 
-/* Delivery & Trust Row */
 .pd-delivery-info {
   display: flex;
   align-items: center;
@@ -370,22 +317,12 @@
   background: #f0f9ff;
   border: 1px solid #bae6fd;
   border-radius: 10px;
-  padding: 12px 16px;
-  margin-bottom: 18px;
+  padding: 11px 15px;
+  margin-bottom: 16px;
 }
-.pd-delivery-info i {
-  font-size: 1.3rem;
-  color: #0284c7;
-}
-.pd-delivery-info strong {
-  display: block;
-  font-size: 0.84rem;
-  color: #075985;
-}
-.pd-delivery-info span {
-  font-size: 0.78rem;
-  color: #0369a1;
-}
+.pd-delivery-info i { font-size: 1.25rem; color: #0284c7; }
+.pd-delivery-info strong { display: block; font-size: 0.84rem; color: #075985; }
+.pd-delivery-info span { font-size: 0.78rem; color: #0369a1; }
 
 .pd-trust-row {
   display: grid;
@@ -394,41 +331,21 @@
   padding-top: 14px;
   border-top: 1px solid var(--border);
 }
-.pd-trust-item {
-  text-align: center;
-}
-.pd-trust-item i {
-  color: var(--orange);
-  font-size: 1.15rem;
-  margin-bottom: 4px;
-  display: block;
-}
-.pd-trust-item span {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #64748b;
-}
+.pd-trust-item { text-align: center; }
+.pd-trust-item i { color: var(--orange); font-size: 1.15rem; margin-bottom: 4px; display: block; }
+.pd-trust-item span { font-size: 0.72rem; font-weight: 600; color: #64748b; }
 
-/* ============ TABS SECTION ============ */
-.pd-tabs-wrap {
-  max-width: 1280px;
-  margin: 28px auto;
-  padding: 0 20px;
-}
-.pd-tabs-nav {
-  display: flex;
-  gap: 4px;
-  border-bottom: 2px solid var(--border);
-  overflow-x: auto;
-}
+/* Tabs */
+.pd-tabs-wrap { max-width: 1280px; margin: 26px auto; padding: 0 20px; }
+.pd-tabs-nav { display: flex; gap: 4px; border-bottom: 2px solid var(--border); overflow-x: auto; }
 .pd-tab-btn {
-  padding: 13px 22px;
+  padding: 12px 20px;
   background: transparent;
   border: none;
   border-bottom: 3px solid transparent;
   margin-bottom: -2px;
   font-family: 'Poppins', sans-serif;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: #64748b;
   cursor: pointer;
@@ -438,45 +355,28 @@
   gap: 7px;
 }
 .pd-tab-btn:hover { color: var(--orange); }
-.pd-tab-btn.active {
-  color: var(--orange);
-  border-bottom-color: var(--orange);
-}
+.pd-tab-btn.active { color: var(--orange); border-bottom-color: var(--orange); }
 .pd-tab-body {
   display: none;
   background: #fff;
   border: 1px solid var(--border);
   border-top: none;
   border-radius: 0 0 14px 14px;
-  padding: 26px 30px;
+  padding: 24px 28px;
 }
 .pd-tab-body.active { display: block; }
-.pd-tab-body h3 {
-  font-family: 'Poppins', sans-serif;
-  font-size: 1.12rem;
-  color: var(--dark);
-  margin-bottom: 14px;
-}
-.pd-spec-table {
-  width: 100%;
-  border-collapse: collapse;
-}
+.pd-tab-body h3 { font-family: 'Poppins', sans-serif; font-size: 1.1rem; color: var(--dark); margin-bottom: 12px; }
+.pd-spec-table { width: 100%; border-collapse: collapse; }
 .pd-spec-table tr { border-bottom: 1px solid var(--border); }
-.pd-spec-table td { padding: 10px 14px; font-size: 0.88rem; color: #334155; }
-.pd-spec-table td:first-child {
-  font-weight: 600;
-  color: var(--dark);
-  width: 35%;
-  background: #f8fafc;
-}
+.pd-spec-table td { padding: 9px 13px; font-size: 0.88rem; color: #334155; }
+.pd-spec-table td:first-child { font-weight: 600; color: var(--dark); width: 35%; background: #f8fafc; }
 
-/* Share Bar */
 .pd-share-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 18px;
-  padding-top: 16px;
+  margin-top: 16px;
+  padding-top: 14px;
   border-top: 1px solid var(--border);
 }
 .pd-share-btn {
@@ -497,27 +397,18 @@
 .pd-share-btn.fb { background: #1877f2; }
 .pd-share-btn.tw { background: #0f172a; }
 .pd-share-btn.cp { background: #64748b; }
-.pd-share-btn:hover { transform: translateY(-2px); }
 
-/* ============ REVIEWS SECTION ============ */
-.pd-reviews-wrap {
-  max-width: 1280px;
-  margin: 34px auto;
-  padding: 0 20px;
-}
+/* Reviews */
+.pd-reviews-wrap { max-width: 1280px; margin: 32px auto; padding: 0 20px; }
 .pd-sec-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   flex-wrap: wrap;
   gap: 10px;
 }
-.pd-sec-head h3 {
-  font-family: 'Poppins', sans-serif;
-  font-size: 1.3rem;
-  color: var(--dark);
-}
+.pd-sec-head h3 { font-family: 'Poppins', sans-serif; font-size: 1.25rem; color: var(--dark); }
 .pd-write-btn {
   background: var(--dark);
   color: #fff;
@@ -537,42 +428,23 @@
   padding: 18px 22px;
   display: flex;
   align-items: center;
-  gap: 20px;
-  margin-bottom: 16px;
+  gap: 18px;
+  margin-bottom: 14px;
   flex-wrap: wrap;
 }
-.pd-avg-big {
-  font-family: 'Poppins', sans-serif;
-  font-size: 2.2rem;
-  font-weight: 800;
-  color: var(--orange);
-  line-height: 1;
-}
+.pd-avg-big { font-family: 'Poppins', sans-serif; font-size: 2.1rem; font-weight: 800; color: var(--orange); line-height: 1; }
 .pd-review-card {
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px 20px;
+  padding: 15px 18px;
   margin-bottom: 10px;
 }
-.pd-review-top {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 6px;
-  font-size: 0.85rem;
-}
+.pd-review-top { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.85rem; }
 
-/* ============ RELATED & RECENTLY VIEWED (QUARTZ CARDS) ============ */
-.pd-cards-section {
-  max-width: 1280px;
-  margin: 34px auto;
-  padding: 0 20px;
-}
-.pd-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-}
+/* Related & Recently Viewed */
+.pd-cards-section { max-width: 1280px; margin: 32px auto; padding: 0 20px; }
+.pd-cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .pd-q-card {
   background: #fff;
   border: 1px solid var(--border);
@@ -581,23 +453,12 @@
   display: flex;
   flex-direction: column;
   transition: 0.25s;
-  position: relative;
 }
-.pd-q-card:hover {
-  border-color: var(--orange);
-  box-shadow: 0 10px 24px rgba(249,115,22,0.12);
-  transform: translateY(-3px);
-}
-.pd-q-card-link {
-  text-decoration: none;
-  color: inherit;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
+.pd-q-card:hover { border-color: var(--orange); box-shadow: 0 10px 24px rgba(249,115,22,0.12); transform: translateY(-3px); }
+.pd-q-card-link { text-decoration: none; color: inherit; display: flex; flex-direction: column; flex: 1; }
 .pd-q-img-box {
   width: 100%;
-  height: 150px;
+  height: 148px;
   background: #f8fafc;
   border-radius: 8px;
   display: flex;
@@ -605,22 +466,10 @@
   justify-content: center;
   margin-bottom: 10px;
   overflow: hidden;
-  position: relative;
 }
-.pd-q-img-box img {
-  max-width: 90%;
-  max-height: 90%;
-  object-fit: contain;
-  transition: 0.3s;
-}
+.pd-q-img-box img { max-width: 90%; max-height: 90%; object-fit: contain; transition: 0.3s; }
 .pd-q-card:hover .pd-q-img-box img { transform: scale(1.06); }
-.pd-q-cat {
-  font-size: 0.66rem;
-  color: var(--orange);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
+.pd-q-cat { font-size: 0.66rem; color: var(--orange); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
 .pd-q-title {
   font-size: 0.86rem;
   font-weight: 600;
@@ -642,21 +491,9 @@
   justify-content: space-between;
   gap: 8px;
 }
-.pd-q-prices {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
-.pd-q-now {
-  font-weight: 800;
-  font-size: 0.92rem;
-  color: var(--dark);
-}
-.pd-q-old {
-  font-size: 0.74rem;
-  color: #94a3b8;
-  text-decoration: line-through;
-}
+.pd-q-prices { display: flex; flex-direction: column; line-height: 1.2; }
+.pd-q-now { font-weight: 800; font-size: 0.92rem; color: var(--dark); }
+.pd-q-old { font-size: 0.74rem; color: #94a3b8; text-decoration: line-through; }
 .pd-q-add-btn {
   background: #fff;
   color: var(--orange);
@@ -669,12 +506,9 @@
   transition: 0.2s;
   white-space: nowrap;
 }
-.pd-q-add-btn:hover {
-  background: var(--orange);
-  color: #fff;
-}
+.pd-q-add-btn:hover { background: var(--orange); color: #fff; }
 
-/* ============ MOBILE STICKY BOTTOM BAR ============ */
+/* Mobile sticky */
 .pd-mobile-bar {
   display: none;
   position: fixed;
@@ -687,13 +521,7 @@
   align-items: center;
   gap: 10px;
 }
-.pd-mobile-bar .price {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 800;
-  font-size: 1rem;
-  color: var(--dark);
-  min-width: 72px;
-}
+.pd-mobile-bar .price { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 1rem; color: var(--dark); min-width: 70px; }
 .pd-mobile-bar button {
   flex: 1;
   padding: 10px 8px;
@@ -707,7 +535,6 @@
 .pd-mob-cart { background: var(--dark); color: #fff; }
 .pd-mob-buy { background: var(--orange); color: #fff; }
 
-/* Responsive */
 @media (max-width: 960px) {
   .pd-hero-card { grid-template-columns: 1fr; padding: 18px; gap: 20px; }
   .pd-cards-grid { grid-template-columns: repeat(3, 1fr); }
@@ -715,13 +542,12 @@
 @media (max-width: 768px) {
   .pd-main-title { font-size: 1.2rem; }
   .pd-current-price { font-size: 1.65rem; }
-  .pd-action-btns { grid-template-columns: 1fr 1fr; }
   .pd-trust-row { grid-template-columns: repeat(2, 1fr); }
   .pd-cards-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .pd-q-img-box { height: 115px; }
   .pd-mobile-bar { display: flex; }
   .pd-page-wrap { margin-bottom: 90px; }
-  .pd-tab-body { padding: 18px 16px; }
+  .pd-tab-body { padding: 16px; }
 }
 </style>
 
@@ -746,7 +572,7 @@
 </head>
 <body>
 
-<!-- ================= DARK HEADER ================= -->
+<!-- ================= SAME AS INDEX/SHOP HEADER ================= -->
 <header class="header">
   <div class="header-inner">
     <a href="index.html" class="brand">
@@ -757,7 +583,6 @@
       </div>
     </a>
 
-    <!-- SEARCH WITH LIVE IMAGE SUGGESTIONS -->
     <div class="search-box-wrapper">
       <div class="search-box">
         <input type="text" id="searchInput" onkeyup="handleSearchInput()" onfocus="handleSearchFocus()" onblur="handleSearchBlur()" placeholder="Search Parts, Components, SKU..." autocomplete="off">
@@ -781,7 +606,6 @@
   </div>
 </header>
 
-<!-- ================= DARK CATEGORY BAR ================= -->
 <nav class="category-nav">
   <div class="category-nav-inner">
     <div class="cat-dropdown-wrapper">
@@ -822,7 +646,7 @@
   </div>
 </nav>
 
-<!-- BREADCRUMB BAR -->
+<!-- BREADCRUMB -->
 <div class="pd-breadcrumb-bar">
   <div class="pd-breadcrumb-inner">
     <div class="pd-crumb-links">
@@ -838,7 +662,7 @@
   </div>
 </div>
 
-<!-- MAIN PRODUCT CONTAINER -->
+<!-- PRODUCT HERO -->
 <div class="pd-page-wrap">
   <div id="productDetailContent">
     <div class="pd-hero-card" style="display:block;text-align:center;padding:50px;color:#64748b;">
@@ -847,7 +671,7 @@
   </div>
 </div>
 
-<!-- TABS SECTION -->
+<!-- TABS -->
 <div class="pd-tabs-wrap" id="pdTabsSection" style="display:none;">
   <div class="pd-tabs-nav">
     <button class="pd-tab-btn active" onclick="switchPdTab('descTab', this)">
@@ -886,7 +710,6 @@
     <p style="color:#334155;font-size:0.9rem;line-height:1.75;margin-top:10px;"><strong>💳 Payment:</strong> UPI, Cards, NetBanking & Cash on Delivery available.</p>
   </div>
 
-  <!-- SHARE ROW -->
   <div class="pd-share-row" id="shareSection" style="display:none;">
     <strong style="font-size:0.84rem;color:#0f172a;">Share:</strong>
     <a href="#" onclick="shareOnWhatsApp(event)" class="pd-share-btn wa" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
@@ -898,9 +721,7 @@
 
 <!-- RELATED PRODUCTS -->
 <div class="pd-cards-section" id="relatedSection">
-  <div class="pd-sec-head">
-    <h3>Related Products</h3>
-  </div>
+  <div class="pd-sec-head"><h3>Related Products</h3></div>
   <div id="relatedProducts" class="pd-cards-grid">
     <p style="color:#64748b;grid-column:1/-1;text-align:center;">Loading related products...</p>
   </div>
@@ -908,13 +729,11 @@
 
 <!-- RECENTLY VIEWED -->
 <div class="pd-cards-section" id="recentlySection" style="display:none;">
-  <div class="pd-sec-head">
-    <h3>Recently Viewed</h3>
-  </div>
+  <div class="pd-sec-head"><h3>Recently Viewed</h3></div>
   <div id="recentlyProducts" class="pd-cards-grid"></div>
 </div>
 
-<!-- REAL CUSTOMER REVIEWS -->
+<!-- REVIEWS -->
 <div class="pd-reviews-wrap" id="reviewsSection">
   <div class="pd-sec-head">
     <h3>Customer Reviews</h3>
@@ -927,14 +746,14 @@
   </div>
 </div>
 
-<!-- MOBILE STICKY BAR -->
+<!-- MOBILE BAR -->
 <div class="pd-mobile-bar" id="mobileStickyBar" style="display:none;">
   <div class="price" id="mobStickyPrice">₹0</div>
   <button class="pd-mob-cart" id="mobAddCartBtn">Add to Cart</button>
   <button class="pd-mob-buy" id="mobBuyBtn">Buy Now</button>
 </div>
 
-<!-- FOOTER -->
+<!-- FOOTER (same as shop/index) -->
 <footer class="footer">
   <div class="footer-grid">
     <div class="footer-brand">
@@ -1027,9 +846,7 @@
     if (badge) { badge.innerText = count; badge.style.display = count > 0 ? 'inline-block' : 'none'; }
   }
 
-  // ============================================================
-  // SEARCH WITH LIVE SUGGESTIONS (Point 2)
-  // ============================================================
+  // SEARCH SUGGESTIONS
   function handleSearchInput() {
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
     const box = document.getElementById('searchSuggestions');
@@ -1039,8 +856,7 @@
       (p.name || '').toLowerCase().includes(q) ||
       (p.category || '').toLowerCase().includes(q)
     ).slice(0, 6);
-
-    if (matches.length === 0) {
+    if (!matches.length) {
       box.innerHTML = '<div class="suggestion-empty">No products found</div>';
       box.classList.add('active');
       return;
@@ -1064,9 +880,7 @@
     if (q) window.location.href = `shop.html?q=${encodeURIComponent(q)}`;
   }
 
-  // ============================================================
-  // GALLERY SLIDER (Point 3 - Arrows only if >1 image)
-  // ============================================================
+  // GALLERY SLIDER
   window.slideGallery = function(dir) {
     if (totalSlides <= 1) return;
     currentSlide = (currentSlide + dir + totalSlides) % totalSlides;
@@ -1111,9 +925,6 @@
     box.innerHTML = arr.map(p => renderQuartzCard(p)).join('');
   }
 
-  // ============================================================
-  // QUARTZ-STYLE CARD WITH ADD TO CART (Point 5)
-  // ============================================================
   function renderQuartzCard(p) {
     const img = p.image && p.image.trim() ? p.image : DEFAULT_IMG;
     return `
@@ -1136,7 +947,6 @@
     `;
   }
 
-  // Quick add to cart from related/recently cards
   window.quickAddToCart = function(id, e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
     const p = allProducts.find(x => x.id === id);
@@ -1150,9 +960,6 @@
     showToast(`"${p.name}" added to cart!`);
   };
 
-  // ============================================================
-  // QUANTITY & MAIN CART ACTIONS
-  // ============================================================
   window.changeDetailQty = function(d) {
     selectedQty = Math.max(1, (parseInt(document.getElementById('detailQtyInput')?.value) || 1) + d);
     const el = document.getElementById('detailQtyInput');
@@ -1184,15 +991,11 @@
     window.location.href = 'shop.html';
   };
 
-  // ============================================================
-  // LOAD PRODUCT PAGE (SLUG + SSR)
-  // ============================================================
   async function loadProductDetails() {
     const pathname = window.location.pathname;
     const params = new URLSearchParams(location.search);
     const container = document.getElementById('productDetailContent');
 
-    // Fetch all products in background for live search suggestions
     fetch(`${SUPABASE_URL}/rest/v1/products?select=*`, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
     }).then(r => r.json()).then(d => { if (Array.isArray(d)) allProducts = d; }).catch(()=>{});
@@ -1234,7 +1037,6 @@
     saveRecentlyViewed(p);
     updateCartBadge();
 
-    // Build images array
     let images = [];
     if (p.image && p.image.trim()) images.push(p.image);
     if (Array.isArray(p.images)) p.images.forEach(x => { if (x && x.trim() && !images.includes(x)) images.push(x); });
@@ -1256,18 +1058,14 @@
     document.getElementById('pdDescription').innerHTML = formatDescription(p.description);
     document.getElementById('pdSpecCat').innerText = p.category || 'Electronics';
 
-    // Render Hero Card (Quartz Layout + Original Add/Buy buttons)
     container.innerHTML = `
       <div class="pd-hero-card">
-        <!-- LEFT: GALLERY SLIDER -->
         <div class="pd-gallery-wrap">
           ${discount > 0 ? `<span class="pd-discount-badge">Sale ${discount}%</span>` : ''}
-
           ${totalSlides > 1 ? `
             <button class="pd-slide-arrow prev" onclick="slideGallery(-1)" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
             <button class="pd-slide-arrow next" onclick="slideGallery(1)" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
           ` : ''}
-
           <div class="pd-gallery-slides" id="galleryTrack">
             ${images.map(img => `
               <div class="pd-gallery-slide">
@@ -1275,7 +1073,6 @@
               </div>
             `).join('')}
           </div>
-
           ${totalSlides > 1 ? `
             <div class="pd-gallery-dots">
               ${images.map((_, i) => `<span class="pd-gallery-dot ${i===0?'active':''}" onclick="goToGallerySlide(${i})"></span>`).join('')}
@@ -1283,19 +1080,16 @@
           ` : ''}
         </div>
 
-        <!-- RIGHT: QUARTZ INFO -->
         <div class="pd-info-wrap">
           <span class="pd-cat-tag">${p.category || 'Electronics'}</span>
           <h1 class="pd-main-title">${p.name}</h1>
 
-          <!-- Quartz-style Meta Info -->
           <div class="pd-meta-list">
             <div><strong>Brand:</strong> SparkCircuit</div>
             <div><strong>SKU:</strong> SPC-${p.id}</div>
             <div><strong>Availability:</strong> <span style="color:${inStock?'#16a34a':'#dc2626'};font-weight:700;">${availabilityText}</span></div>
           </div>
 
-          <!-- Price Box -->
           <div class="pd-price-panel">
             <div class="pd-price-line">
               ${p.original_price && p.original_price > p.price ? `<span class="pd-old-price">₹${p.original_price}</span>` : ''}
@@ -1305,7 +1099,6 @@
             <div class="pd-tax-text">Inclusive of all taxes • Free shipping above ₹499</div>
           </div>
 
-          <!-- Quantity -->
           ${inStock ? `
             <div class="pd-qty-container">
               <span class="pd-qty-title">Quantity:</span>
@@ -1315,8 +1108,6 @@
                 <button class="pd-qty-btn" onclick="changeDetailQty(1)">+</button>
               </div>
             </div>
-
-            <!-- Original Style: Dark Add to Cart + Orange Buy Now -->
             <div class="pd-action-btns">
               <button onclick="addToCartFromDetail(${p.id}, this)" class="pd-btn-cart">
                 <i class="fas fa-cart-plus"></i> Add to Cart
@@ -1331,7 +1122,6 @@
             </div>
           `}
 
-          <!-- Delivery Info -->
           <div class="pd-delivery-info">
             <i class="fas fa-truck-fast"></i>
             <div>
@@ -1340,7 +1130,6 @@
             </div>
           </div>
 
-          <!-- Trust Badges -->
           <div class="pd-trust-row">
             <div class="pd-trust-item"><i class="fas fa-shield-halved"></i><span>100% Genuine</span></div>
             <div class="pd-trust-item"><i class="fas fa-rotate-left"></i><span>7-Day Return</span></div>
@@ -1354,7 +1143,6 @@
     document.getElementById('pdTabsSection').style.display = 'block';
     document.getElementById('shareSection').style.display = 'flex';
 
-    // Mobile sticky bar
     if (inStock) {
       const mob = document.getElementById('mobileStickyBar');
       if (mob) {
@@ -1370,7 +1158,6 @@
     renderRecentlyViewed(p.id);
   }
 
-  // Tabs switch
   window.switchPdTab = function(id, btn) {
     document.querySelectorAll('.pd-tab-body').forEach(x => x.classList.remove('active'));
     document.querySelectorAll('.pd-tab-btn').forEach(x => x.classList.remove('active'));
@@ -1378,7 +1165,6 @@
     btn.classList.add('active');
   };
 
-  // Reviews
   async function loadReviews(productId) {
     const box = document.getElementById('reviewsList');
     if (!box) return;
@@ -1446,7 +1232,6 @@
     loadReviews(pid);
   }
 
-  // Related Products
   async function loadRelatedProducts(productId, category) {
     const box = document.getElementById('relatedProducts');
     if (!box) return;
@@ -1468,7 +1253,6 @@
     } catch(e){}
   }
 
-  // Share
   function shareOnWhatsApp(e) { e.preventDefault(); window.open(`https://wa.me/?text=${encodeURIComponent(document.title + ' ' + location.href)}`); }
   function shareOnFacebook(e) { e.preventDefault(); window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}`); }
   function shareOnTwitter(e) { e.preventDefault(); window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(document.title)}&url=${encodeURIComponent(location.href)}`); }
