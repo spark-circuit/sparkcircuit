@@ -295,6 +295,29 @@
     pointer-events:auto !important;
   }
 }
+
+/* Mobile Category Mega Menu — force show on tap */
+@media (max-width: 768px) {
+  .cat-dropdown-wrapper .mega-category-menu,
+  .cat-dropdown-wrapper:hover .mega-category-menu {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  .cat-dropdown-wrapper .mega-category-menu.open {
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    position: fixed !important;
+    top: 106px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    z-index: 2200 !important;
+    transform: none !important;
+  }
+}  
 </style>
 
 <script type="application/ld+json" id="productSchema">
@@ -1200,47 +1223,54 @@
 
   document.addEventListener('DOMContentLoaded', loadProductDetails);
 
-  // ============================================================
-  // MOBILE MEGA MENU TOGGLE (tap-based)
-  // ============================================================
-  document.addEventListener('DOMContentLoaded', () => {
-    const mega = document.getElementById('megaCategoryMenu');
-    const btnD = document.getElementById('catDrawerBtnDesktop');
-    const btnM = document.getElementById('catDrawerBtnMobile');
+ // ============================================================
+// MOBILE MEGA MENU TOGGLE (tap-based)
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  const mega = document.getElementById('megaCategoryMenu');
+  const btnD = document.getElementById('catDrawerBtnDesktop');
+  const btnM = document.getElementById('catDrawerBtnMobile');
 
-    const toggleMega = (e) => {
-      e.preventDefault(); e.stopPropagation();
-      mega.classList.toggle('open');
-      if (mega.classList.contains('open')) {
-        mega.style.visibility = 'visible';
-        mega.style.opacity = '1';
-        mega.style.pointerEvents = 'auto';
-      } else {
-        mega.style.visibility = 'hidden';
-        mega.style.opacity = '0';
-        mega.style.pointerEvents = 'none';
-      }
-    };
-    if (btnD) btnD.addEventListener('click', toggleMega);
-    if (btnM) btnM.addEventListener('click', toggleMega);
+  const openMega = () => {
+    mega.classList.add('open');
+    mega.style.visibility = 'visible';
+    mega.style.opacity = '1';
+    mega.style.pointerEvents = 'auto';
+    mega.style.display = 'block';
+  };
+  const closeMega = () => {
+    mega.classList.remove('open');
+    mega.style.visibility = 'hidden';
+    mega.style.opacity = '0';
+    mega.style.pointerEvents = 'none';
+  };
 
-    document.addEventListener('click', (e) => {
-      if (mega.classList.contains('open') && !e.target.closest('.cat-dropdown-wrapper') && !e.target.closest('#catDrawerBtnMobile')) {
-        mega.classList.remove('open');
-        mega.style.visibility = 'hidden';
-        mega.style.opacity = '0';
-        mega.style.pointerEvents = 'none';
-      }
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && mega.classList.contains('open')) {
-        mega.classList.remove('open');
-        mega.style.visibility = 'hidden';
-        mega.style.opacity = '0';
-        mega.style.pointerEvents = 'none';
-      }
-    });
+  const toggleMega = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (mega.classList.contains('open')) closeMega();
+    else openMega();
+  };
+
+  if (btnD) btnD.addEventListener('click', toggleMega);
+  if (btnM) btnM.addEventListener('click', toggleMega);
+
+  document.addEventListener('click', (e) => {
+    if (mega.classList.contains('open') &&
+        !e.target.closest('#megaCategoryMenu') &&
+        !e.target.closest('#catDrawerBtnMobile') &&
+        !e.target.closest('#catDrawerBtnDesktop')) {
+      closeMega();
+    }
   });
-</script>
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mega.classList.contains('open')) closeMega();
+  });
+
+  mega.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => closeMega());
+  });
+});
 </body>
 </html>
