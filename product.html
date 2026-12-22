@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/style.css">
 
 <style>
-/* ============ PRODUCT PAGE ONLY (SCOPED) ============ */
+/* ============ PRODUCT PAGE ONLY ============ */
 .pd-breadcrumb-bar { background:#fff; border-bottom:1px solid var(--border); padding:12px 20px; }
 .pd-breadcrumb-inner { max-width:1280px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .pd-crumb-links { display:flex; align-items:center; gap:8px; font-size:0.82rem; color:#64748b; }
@@ -199,72 +199,33 @@
 .rm-submit { flex:1; background:var(--orange); color:#fff; border:none; padding:11px; border-radius:8px; font-family:'Poppins',sans-serif; font-weight:700; cursor:pointer; }
 .rm-cancel { flex:1; background:#f1f5f9; color:#475569; border:none; padding:11px; border-radius:8px; font-weight:600; cursor:pointer; }
 
-/* ============ RIGHT SIDE CART DRAWER (QUARTZ STYLE) ============ */
-.cd-overlay {
-  position:fixed; inset:0; background:rgba(15,23,42,0.55);
-  backdrop-filter:blur(4px); z-index:3000;
-  opacity:0; visibility:hidden; transition:0.25s;
-}
+/* ============ RIGHT SIDE CART DRAWER ============ */
+.cd-overlay { position:fixed; inset:0; background:rgba(15,23,42,0.55); backdrop-filter:blur(4px); z-index:3000; opacity:0; visibility:hidden; transition:0.25s; }
 .cd-overlay.active { opacity:1; visibility:visible; }
-.cd-drawer {
-  position:fixed; top:0; right:0; bottom:0; width:380px; max-width:92vw;
-  background:#fff; z-index:3001; display:flex; flex-direction:column;
-  transform:translateX(100%); transition:transform 0.3s cubic-bezier(0.25,0.8,0.25,1);
-  box-shadow:-10px 0 40px rgba(0,0,0,0.2);
-}
+.cd-drawer { position:fixed; top:0; right:0; bottom:0; width:380px; max-width:92vw; background:#fff; z-index:3001; display:flex; flex-direction:column; transform:translateX(100%); transition:transform 0.3s cubic-bezier(0.25,0.8,0.25,1); box-shadow:-10px 0 40px rgba(0,0,0,0.2); }
 .cd-drawer.active { transform:translateX(0); }
-.cd-head {
-  display:flex; align-items:center; justify-content:space-between;
-  padding:18px 20px; border-bottom:1px solid var(--border);
-}
+.cd-head { display:flex; align-items:center; justify-content:space-between; padding:18px 20px; border-bottom:1px solid var(--border); }
 .cd-head h3 { font-family:'Poppins',sans-serif; font-size:1.05rem; color:var(--dark); margin:0; }
-.cd-close {
-  background:#f1f5f9; border:none; width:32px; height:32px; border-radius:50%;
-  cursor:pointer; font-size:1rem; color:#64748b; display:flex; align-items:center; justify-content:center;
-}
+.cd-close { background:#f1f5f9; border:none; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:1rem; color:#64748b; display:flex; align-items:center; justify-content:center; }
 .cd-close:hover { background:#fee2e2; color:#ef4444; }
 .cd-body { flex:1; overflow-y:auto; padding:16px 20px; }
-.cd-item {
-  display:flex; gap:12px; padding:12px 0; border-bottom:1px solid #f1f5f9;
-  position:relative;
-}
+.cd-item { display:flex; gap:12px; padding:12px 0; border-bottom:1px solid #f1f5f9; position:relative; }
 .cd-item:last-child { border-bottom:none; }
-.cd-item-img {
-  width:72px; height:72px; object-fit:contain; background:#f8fafc;
-  border:1px solid var(--border); border-radius:8px; flex-shrink:0; padding:4px;
-}
+.cd-item-img { width:72px; height:72px; object-fit:contain; background:#f8fafc; border:1px solid var(--border); border-radius:8px; flex-shrink:0; padding:4px; }
 .cd-item-info { flex:1; min-width:0; padding-right:24px; }
 .cd-item-name { font-size:0.86rem; font-weight:600; color:var(--dark); line-height:1.3; margin-bottom:6px; }
-.cd-item-qty {
-  display:inline-flex; align-items:center; border:1px solid var(--border);
-  border-radius:6px; overflow:hidden; margin-bottom:6px;
-}
-.cd-item-qty button {
-  width:26px; height:26px; border:none; background:#fff; cursor:pointer;
-  font-weight:700; color:var(--dark); font-size:0.85rem;
-}
+.cd-item-qty { display:inline-flex; align-items:center; border:1px solid var(--border); border-radius:6px; overflow:hidden; margin-bottom:6px; }
+.cd-item-qty button { width:26px; height:26px; border:none; background:#fff; cursor:pointer; font-weight:700; color:var(--dark); font-size:0.85rem; }
 .cd-item-qty button:hover { background:#f1f5f9; color:var(--orange); }
 .cd-item-qty span { padding:0 8px; font-size:0.8rem; font-weight:700; }
 .cd-item-price { font-weight:800; color:var(--dark); font-size:0.92rem; }
-.cd-item-del {
-  position:absolute; top:10px; right:0; background:transparent; border:none;
-  color:#cbd5e1; cursor:pointer; font-size:0.95rem;
-}
+.cd-item-del { position:absolute; top:10px; right:0; background:transparent; border:none; color:#cbd5e1; cursor:pointer; font-size:0.95rem; }
 .cd-item-del:hover { color:#ef4444; }
 .cd-empty { text-align:center; padding:50px 20px; color:#64748b; }
 .cd-empty i { font-size:2.5rem; color:#cbd5e1; margin-bottom:12px; display:block; }
-.cd-foot {
-  border-top:1px solid var(--border); padding:16px 20px 20px;
-  background:#fff;
-}
-.cd-sub-row {
-  display:flex; justify-content:space-between; align-items:center;
-  font-size:0.95rem; font-weight:700; color:var(--dark); margin-bottom:14px;
-}
-.cd-btn {
-  width:100%; padding:12px; border-radius:50px; font-family:'Poppins',sans-serif;
-  font-size:0.9rem; font-weight:700; cursor:pointer; transition:0.2s; margin-bottom:8px;
-}
+.cd-foot { border-top:1px solid var(--border); padding:16px 20px 20px; background:#fff; }
+.cd-sub-row { display:flex; justify-content:space-between; align-items:center; font-size:0.95rem; font-weight:700; color:var(--dark); margin-bottom:14px; }
+.cd-btn { width:100%; padding:12px; border-radius:50px; font-family:'Poppins',sans-serif; font-size:0.9rem; font-weight:700; cursor:pointer; transition:0.2s; margin-bottom:8px; }
 .cd-btn-checkout { background:var(--orange); color:#fff; border:none; }
 .cd-btn-checkout:hover { background:var(--orange-dark); }
 .cd-btn-view { background:#fff; color:var(--orange); border:1.5px solid var(--orange); }
@@ -282,42 +243,29 @@
   .pd-q-img-box { height:115px; }
   .pd-tab-body { padding:16px; }
 
-  /* Mobile category mega menu: force-hide on hover, show only via JS */
+  /* Hide hover mega menu on mobile */
   .cat-dropdown-wrapper .mega-category-menu,
   .cat-dropdown-wrapper:hover .mega-category-menu {
     visibility:hidden !important;
     opacity:0 !important;
     pointer-events:none !important;
   }
+  /* Show when JS adds .open */
   .cat-dropdown-wrapper .mega-category-menu.open {
     visibility:visible !important;
     opacity:1 !important;
     pointer-events:auto !important;
+    position:fixed !important;
+    top:110px !important;
+    left:12px !important;
+    right:12px !important;
+    width:auto !important;
+    max-width:calc(100vw - 24px) !important;
+    z-index:2500 !important;
+    transform:none !important;
+    display:block !important;
   }
 }
-
-/* Mobile Category Mega Menu — force show on tap */
-@media (max-width: 768px) {
-  .cat-dropdown-wrapper .mega-category-menu,
-  .cat-dropdown-wrapper:hover .mega-category-menu {
-    visibility: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-  .cat-dropdown-wrapper .mega-category-menu.open {
-    visibility: visible !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-    position: fixed !important;
-    top: 106px !important;
-    left: 12px !important;
-    right: 12px !important;
-    width: auto !important;
-    max-width: 100% !important;
-    z-index: 2200 !important;
-    transform: none !important;
-  }
-}  
 </style>
 
 <script type="application/ld+json" id="productSchema">
@@ -365,7 +313,6 @@
       <a href="/wishlist.html" class="nav-item wishlist-btn" style="text-decoration:none;">
         <i class="fas fa-heart"></i><span>Wishlist</span>
       </a>
-      <!-- Cart button opens right drawer, NO page change -->
       <div class="nav-item cart-btn" onclick="openCartDrawer()">
         <i class="fas fa-shopping-cart"></i><span>Cart</span>
         <span id="cartCount" class="cart-badge" style="display:none;">0</span>
@@ -534,16 +481,14 @@
   </div>
 </div>
 
-<!-- RIGHT SIDE CART DRAWER (QUARTZ STYLE) -->
+<!-- RIGHT SIDE CART DRAWER -->
 <div class="cd-overlay" id="cartDrawerOverlay" onclick="closeCartDrawer()"></div>
 <aside class="cd-drawer" id="cartDrawer">
   <div class="cd-head">
     <h3 id="cdTitle">Your cart (0 items)</h3>
     <button class="cd-close" onclick="closeCartDrawer()">×</button>
   </div>
-  <div class="cd-body" id="cdBody">
-    <!-- Items rendered via JS -->
-  </div>
+  <div class="cd-body" id="cdBody"></div>
   <div class="cd-foot" id="cdFoot">
     <div class="cd-sub-row">
       <span>Subtotal</span>
@@ -648,21 +593,12 @@
     if (badge) { badge.innerText = count; badge.style.display = count > 0 ? 'inline-block' : 'none'; }
   }
 
-  // ============================================================
-  // RIGHT SIDE CART DRAWER FUNCTIONS
-  // ============================================================
-  function getProductById(id) {
-    return allProducts.find(x => x.id === id) || null;
-  }
-
-  function openCartDrawer() {
+  // RIGHT SIDE CART DRAWER
+  window.openCartDrawer = function() {
     renderCartDrawer();
     document.getElementById('cartDrawer').classList.add('active');
     document.getElementById('cartDrawerOverlay').classList.add('active');
-  }
-
-  window.openCartDrawer = openCartDrawer;
-
+  };
   window.closeCartDrawer = function() {
     document.getElementById('cartDrawer').classList.remove('active');
     document.getElementById('cartDrawerOverlay').classList.remove('active');
@@ -694,7 +630,7 @@
     let subtotal = 0;
 
     body.innerHTML = cart.map(item => {
-      const p = getProductById(item.id) || {};
+      const p = allProducts.find(x => x.id === item.id) || {};
       const img = (p.image && p.image.trim()) ? p.image : DEFAULT_IMG;
       const lineTotal = item.price * item.qty;
       subtotal += lineTotal;
@@ -737,8 +673,6 @@
     renderCartDrawer();
   };
 
-  // "Checkout" and "View cart" both go to shop.html and open real cart modal.
-  // URL me se open_cart=true clean kar denge taaki refresh par dubara na khule.
   window.goToCheckout = function() {
     closeCartDrawer();
     window.location.href = '/shop.html?open_cart=true&step=checkout';
@@ -748,9 +682,7 @@
     window.location.href = '/shop.html?open_cart=true';
   };
 
-  // ============================================================
   // SEARCH SUGGESTIONS
-  // ============================================================
   function handleSearchInput() {
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
     const box = document.getElementById('searchSuggestions');
@@ -784,9 +716,7 @@
     if (q) window.location.href = `/shop.html?q=${encodeURIComponent(q)}`;
   }
 
-  // ============================================================
   // GALLERY SLIDER
-  // ============================================================
   window.slideGallery = function(dir) {
     if (totalSlides <= 1) return;
     currentSlide = (currentSlide + dir + totalSlides) % totalSlides;
@@ -890,8 +820,6 @@
     updateCartBadge();
     if (btn) flyToCart(btn);
     showToast(`Added ${selectedQty} × "${p.name}" to cart!`);
-
-    // Open drawer immediately after adding (Quartz behavior)
     openCartDrawer();
   };
 
@@ -903,13 +831,9 @@
     if (ex) ex.qty += selectedQty;
     else cart.push({ id: p.id, name: p.name, price: p.price, qty: selectedQty });
     localStorage.setItem('sc_cart', JSON.stringify(cart));
-    // Buy now goes to shop cart + checkout flow
     window.location.href = '/shop.html?open_cart=true&step=checkout';
   };
 
-  // ============================================================
-  // LOAD PRODUCT DETAILS
-  // ============================================================
   async function loadProductDetails() {
     const pathname = window.location.pathname;
     const params = new URLSearchParams(location.search);
@@ -1149,11 +1073,7 @@
 
     btn.disabled = true; btn.innerText = 'Submitting...';
     const { data: { session } } = await _supabase.auth.getSession();
-    if (!session?.user?.email) {
-      showToast('Please login first', 'error');
-      btn.disabled = false; btn.innerText = 'Submit Review';
-      return;
-    }
+    if (!session?.user?.email) { showToast('Please login first', 'error'); btn.disabled = false; btn.innerText = 'Submit Review'; return; }
 
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/reviews`, {
@@ -1223,54 +1143,47 @@
 
   document.addEventListener('DOMContentLoaded', loadProductDetails);
 
- // ============================================================
-// MOBILE MEGA MENU TOGGLE (tap-based)
-// ============================================================
-document.addEventListener('DOMContentLoaded', () => {
-  const mega = document.getElementById('megaCategoryMenu');
-  const btnD = document.getElementById('catDrawerBtnDesktop');
-  const btnM = document.getElementById('catDrawerBtnMobile');
+  // MOBILE MEGA MENU TOGGLE
+  document.addEventListener('DOMContentLoaded', () => {
+    const mega = document.getElementById('megaCategoryMenu');
+    const btnD = document.getElementById('catDrawerBtnDesktop');
+    const btnM = document.getElementById('catDrawerBtnMobile');
+    if (!mega) return;
 
-  const openMega = () => {
-    mega.classList.add('open');
-    mega.style.visibility = 'visible';
-    mega.style.opacity = '1';
-    mega.style.pointerEvents = 'auto';
-    mega.style.display = 'block';
-  };
-  const closeMega = () => {
-    mega.classList.remove('open');
-    mega.style.visibility = 'hidden';
-    mega.style.opacity = '0';
-    mega.style.pointerEvents = 'none';
-  };
+    const openMega = () => {
+      mega.classList.add('open');
+      mega.style.visibility = 'visible';
+      mega.style.opacity = '1';
+      mega.style.pointerEvents = 'auto';
+      mega.style.display = 'block';
+    };
+    const closeMega = () => {
+      mega.classList.remove('open');
+      mega.style.visibility = 'hidden';
+      mega.style.opacity = '0';
+      mega.style.pointerEvents = 'none';
+    };
+    const toggleMega = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (mega.classList.contains('open')) closeMega();
+      else openMega();
+    };
+    if (btnD) btnD.addEventListener('click', toggleMega);
+    if (btnM) btnM.addEventListener('click', toggleMega);
 
-  const toggleMega = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (mega.classList.contains('open')) closeMega();
-    else openMega();
-  };
-
-  if (btnD) btnD.addEventListener('click', toggleMega);
-  if (btnM) btnM.addEventListener('click', toggleMega);
-
-  document.addEventListener('click', (e) => {
-    if (mega.classList.contains('open') &&
-        !e.target.closest('#megaCategoryMenu') &&
-        !e.target.closest('#catDrawerBtnMobile') &&
-        !e.target.closest('#catDrawerBtnDesktop')) {
-      closeMega();
-    }
+    document.addEventListener('click', (e) => {
+      if (mega.classList.contains('open') &&
+          !e.target.closest('#megaCategoryMenu') &&
+          !e.target.closest('#catDrawerBtnMobile') &&
+          !e.target.closest('#catDrawerBtnDesktop')) {
+        closeMega();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mega.classList.contains('open')) closeMega();
+    });
+    mega.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMega));
   });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && mega.classList.contains('open')) closeMega();
-  });
-
-  mega.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', () => closeMega());
-  });
-});
+</script>
 </body>
 </html>
