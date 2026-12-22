@@ -73,90 +73,16 @@ function replaceElementById(html, id, innerHtml) {
 }
 
 function renderServerProductTabs(html, product) {
-  const fullDescription = getFullDescription(product);
-  const descriptionHtml = fullDescription
-    ? escapeHtml(fullDescription).replace(/\r?\n/g, "<br>")
-    : "Product details will be updated soon.";
-
-  html = replaceElementById(html, "pdDescription", descriptionHtml);
-
-  html = html.replace(
-    /(<[^>]*\bid=["']pdTabsSection["'][^>]*?)\sstyle=["'][^"']*["']/i,
-    '$1 style="display:block;"'
-  );
-
-  if (!/<[^>]*\bid=["']pdTabsSection["'][^>]*\sstyle=["']/i.test(html)) {
-    html = html.replace(
-      /(<[^>]*\bid=["']pdTabsSection["'][^>]*)(>)/i,
-      '$1 style="display:block;"$2'
-    );
-  }
-
-  html = html.replace(
-    /Loading reviews\.\.\./gi,
-    "Customer reviews are displayed here when available."
-  );
-
-  html = html.replace(
-    /Loading similar products\.\.\./gi,
-    "Related products will be displayed here when available."
-  );
-
   return html;
 }
 
 function getProductContent(p) {
-  const name = escapeHtml(p.name);
-  const description = escapeHtml(p.description || getDescription(p));
-  const image = escapeHtml(getImage(p));
-  const category = escapeHtml(p.category || "Electronics");
-
-  const inStock =
-    p.stock_quantity != null
-      ? Number(p.stock_quantity) > 0
-      : p.in_stock !== false;
-
-  const originalPrice =
-    Number(p.original_price) > Number(p.price)
-      ? `<del>${escapeHtml(getPrice(p.original_price))}</del>`
-      : "";
-
   return `
-    <article class="pd-card pd-server-rendered">
-      <div class="pd-grid">
-        <div class="pd-gallery">
-          <div class="pd-main-image">
-            <img
-              id="mainProductImage"
-              src="${image}"
-              alt="${name}"
-              loading="eager"
-              fetchpriority="high"
-              style="max-width:100%;height:auto;"
-            >
-          </div>
-        </div>
-        <div class="pd-info">
-          <div class="pd-category">${category}</div>
-          <h1 class="pd-title">${name}</h1>
-          <div class="pd-price">
-            ${escapeHtml(getPrice(p.price))}
-            ${originalPrice}
-          </div>
-          <div class="pd-stock ${inStock ? "in-stock" : "out-of-stock"}">
-            ${inStock ? "In Stock" : "Out of Stock"}
-          </div>
-          <div class="pd-server-description">
-            <h2>Product Description</h2>
-            <p>${description}</p>
-          </div>
-          <p>Genuine electronic components from SparkCircuit.</p>
-        </div>
-      </div>
-    </article>
+    <div class="pd-hero-card" style="display:block;text-align:center;padding:50px;color:#64748b;">
+      Loading product details...
+    </div>
   `;
 }
-
 export default async function handler(req, res) {
   try {
     const requestUrl = new URL(req.url, "https://sparkcircuit.in");
