@@ -723,8 +723,19 @@ a.product-show:hover .explore-link { gap:12px; }
 
   .wishlist-heart { width:30px; height:30px; top:6px; right:6px; font-size:0.8rem; }
 
-  .modal-overlay { padding:10px; }
-  .modal-light, .modal-dark { max-width:100%; padding:20px 16px; border-radius:14px; max-height:92vh; }
+  .modal-overlay {
+  padding: 10px;
+  height: 100dvh;
+  align-items: center;
+  justify-content: center;
+}
+.modal-light, .modal-dark {
+  max-width: 100%;
+  padding: 20px 16px;
+  border-radius: 14px;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+}
   .modal-dark.wide { max-width:100%; }
   .modal-head h3 { font-size:1rem; }
 
