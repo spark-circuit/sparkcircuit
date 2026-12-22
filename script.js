@@ -168,13 +168,25 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
-// URL check for cart auto-open
+// URL check for cart auto-open (with URL cleanup + checkout step)
 document.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get('open_cart') === 'true') {
+    const wantCheckout = urlParams.get('step') === 'checkout';
     setTimeout(() => {
       if (typeof toggleCart === 'function') toggleCart();
+      if (wantCheckout && typeof showCheckout === 'function') {
+        setTimeout(() => showCheckout(), 300);
+      }
     }, 500);
+
+    // URL se open_cart aur step hata do (refresh par dubara na khule)
+    const u = new URL(window.location.href);
+    u.searchParams.delete('open_cart');
+    u.searchParams.delete('step');
+    setTimeout(() => {
+      history.replaceState({}, '', u.pathname + (u.search ? u.search : ''));
+    }, 600);
   }
 });
 
