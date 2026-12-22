@@ -266,6 +266,40 @@
     display:block !important;
   }
 }
+/* ============ MOBILE CATEGORY MEGA MENU (FORCE OPEN) ============ */
+@media (max-width: 768px) {
+  /* Har haal me hide */
+  .cat-dropdown-wrapper .mega-category-menu,
+  .cat-dropdown-wrapper:hover .mega-category-menu {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    display: block !important;
+  }
+  /* Jab JS .open class lagaye tab screen par fixed popup dikhe */
+  body.mega-open .cat-dropdown-wrapper .mega-category-menu {
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    display: block !important;
+    position: fixed !important;
+    top: 112px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    z-index: 2600 !important;
+    transform: none !important;
+    background: #fff !important;
+    border-radius: 12px !important;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25) !important;
+  }
+  /* Mobile menu ka grid 2 column */
+  body.mega-open .mega-cat-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+  
 </style>
 
 <script type="application/ld+json" id="productSchema">
