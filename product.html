@@ -242,45 +242,16 @@
   .pd-cards-grid { grid-template-columns:repeat(2,1fr); gap:10px; }
   .pd-q-img-box { height:115px; }
   .pd-tab-body { padding:16px; }
-
-  /* Hide hover mega menu on mobile */
-  .cat-dropdown-wrapper .mega-category-menu,
-  .cat-dropdown-wrapper:hover .mega-category-menu {
-    visibility:hidden !important;
-    opacity:0 !important;
-    pointer-events:none !important;
-  }
-  /* Show when JS adds .open */
-  .cat-dropdown-wrapper .mega-category-menu.open {
-    visibility:visible !important;
-    opacity:1 !important;
-    pointer-events:auto !important;
-    position:fixed !important;
-    top:110px !important;
-    left:12px !important;
-    right:12px !important;
-    width:auto !important;
-    max-width:calc(100vw - 24px) !important;
-    z-index:2500 !important;
-    transform:none !important;
-    display:block !important;
-  }
 }
-/* ============ MOBILE CATEGORY MEGA MENU (FORCE OPEN) ============ */
+
+/* ============ MOBILE MEGA MENU — SINGLE SOURCE OF TRUTH ============ */
 @media (max-width: 768px) {
-  /* Har haal me hide */
+  /* Default: hidden (overrides style.css hover behavior) */
   .cat-dropdown-wrapper .mega-category-menu,
   .cat-dropdown-wrapper:hover .mega-category-menu {
     visibility: hidden !important;
     opacity: 0 !important;
     pointer-events: none !important;
-    display: block !important;
-  }
-  /* Jab JS .open class lagaye tab screen par fixed popup dikhe */
-  body.mega-open .cat-dropdown-wrapper .mega-category-menu {
-    visibility: visible !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
     display: block !important;
     position: fixed !important;
     top: 112px !important;
@@ -294,12 +265,17 @@
     border-radius: 12px !important;
     box-shadow: 0 20px 50px rgba(0,0,0,0.25) !important;
   }
-  /* Mobile menu ka grid 2 column */
+  /* Open state via body.mega-open */
+  body.mega-open .cat-dropdown-wrapper .mega-category-menu {
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  /* Grid 2 columns on mobile */
   body.mega-open .mega-cat-grid {
     grid-template-columns: repeat(2, 1fr) !important;
   }
 }
-  
 </style>
 
 <script type="application/ld+json" id="productSchema">
@@ -319,7 +295,6 @@
     "seller": { "@type": "Organization", "name": "SparkCircuit" }
   }
 }
-  console.log('SCRIPT LOADED — last line reached');
 </script>
 </head>
 <body>
@@ -1186,28 +1161,24 @@
     if (!mega) return;
 
     const openMega = () => {
+      document.body.classList.add('mega-open');
       mega.classList.add('open');
-      mega.style.visibility = 'visible';
-      mega.style.opacity = '1';
-      mega.style.pointerEvents = 'auto';
-      mega.style.display = 'block';
     };
     const closeMega = () => {
+      document.body.classList.remove('mega-open');
       mega.classList.remove('open');
-      mega.style.visibility = 'hidden';
-      mega.style.opacity = '0';
-      mega.style.pointerEvents = 'none';
     };
     const toggleMega = (e) => {
-      e.preventDefault(); e.stopPropagation();
-      if (mega.classList.contains('open')) closeMega();
+      e.preventDefault();
+      e.stopPropagation();
+      if (document.body.classList.contains('mega-open')) closeMega();
       else openMega();
     };
     if (btnD) btnD.addEventListener('click', toggleMega);
     if (btnM) btnM.addEventListener('click', toggleMega);
 
     document.addEventListener('click', (e) => {
-      if (mega.classList.contains('open') &&
+      if (document.body.classList.contains('mega-open') &&
           !e.target.closest('#megaCategoryMenu') &&
           !e.target.closest('#catDrawerBtnMobile') &&
           !e.target.closest('#catDrawerBtnDesktop')) {
@@ -1215,7 +1186,7 @@
       }
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && mega.classList.contains('open')) closeMega();
+      if (e.key === 'Escape' && document.body.classList.contains('mega-open')) closeMega();
     });
     mega.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMega));
   });
