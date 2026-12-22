@@ -220,25 +220,7 @@
   border-radius:50px; padding:5px 12px; font-size:0.72rem; font-weight:700;
   cursor:pointer; transition:0.2s; white-space:nowrap;
 }
-.pd-q-add-btn:hover, .pd-q-add-btn.added {
-  background:var(--orange); color:#fff;
-}
-
-/* Mobile sticky (ONLY mobile <=768px) */
-.pd-mobile-bar {
-  display:none; position:fixed; bottom:0; left:0; right:0;
-  background:#fff; border-top:1px solid var(--border);
-  padding:8px 12px; z-index:995;
-  box-shadow:0 -4px 16px rgba(0,0,0,0.08);
-  align-items:center; gap:10px;
-}
-.pd-mobile-bar .price { font-family:'Poppins',sans-serif; font-weight:800; font-size:1rem; color:var(--dark); min-width:70px; }
-.pd-mobile-bar button {
-  flex:1; padding:10px 8px; border-radius:8px; border:none;
-  font-family:'Poppins',sans-serif; font-weight:700; font-size:0.82rem; cursor:pointer;
-}
-.pd-mob-cart { background:var(--dark); color:#fff; }
-.pd-mob-buy { background:var(--orange); color:#fff; }
+.pd-q-add-btn:hover, .pd-q-add-btn.added { background:var(--orange); color:#fff; }
 
 /* Review Modal */
 .rm-overlay {
@@ -279,8 +261,6 @@
   .pd-trust-row { grid-template-columns:repeat(2,1fr); }
   .pd-cards-grid { grid-template-columns:repeat(2,1fr); gap:10px; }
   .pd-q-img-box { height:115px; }
-  .pd-mobile-bar { display:flex; }
-  .pd-page-wrap { margin-bottom:90px; }
   .pd-tab-body { padding:16px; }
 }
 </style>
@@ -306,7 +286,7 @@
 </head>
 <body>
 
-<!-- HEADER (same as index/shop) -->
+<!-- HEADER (same as index/shop with leading slashes) -->
 <header class="header">
   <div class="header-inner">
     <a href="/index.html" class="brand">
@@ -324,13 +304,13 @@
       <div id="searchSuggestions" class="search-suggestions"></div>
     </div>
     <div class="nav-icons">
-      <a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Home</span></a>
-      <a href="shop.html" class="nav-item"><i class="fas fa-store"></i><span>Shop</span></a>
-      <a href="about.html" class="nav-item"><i class="fas fa-circle-info"></i><span>About</span></a>
-      <a href="wishlist.html" class="nav-item wishlist-btn" style="text-decoration:none;">
+      <a href="/index.html" class="nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+      <a href="/shop.html" class="nav-item"><i class="fas fa-store"></i><span>Shop</span></a>
+      <a href="/about.html" class="nav-item"><i class="fas fa-circle-info"></i><span>About</span></a>
+      <a href="/wishlist.html" class="nav-item wishlist-btn" style="text-decoration:none;">
         <i class="fas fa-heart"></i><span>Wishlist</span>
       </a>
-      <div class="nav-item cart-btn" onclick="window.location.href='shop.html'">
+      <div class="nav-item cart-btn" onclick="window.location.href='/shop.html'">
         <i class="fas fa-shopping-cart"></i><span>Cart</span>
         <span id="cartCount" class="cart-badge" style="display:none;">0</span>
       </div>
@@ -347,18 +327,18 @@
       </button>
       <div id="megaCategoryMenu" class="mega-category-menu">
         <div class="mega-cat-grid">
-          <a href="shop.html"><i class="fas fa-layer-group"></i> All Products</a>
-          <a href="shop.html"><i class="fas fa-microchip"></i> Microcontrollers</a>
-          <a href="shop.html"><i class="fas fa-satellite-dish"></i> Sensors</a>
-          <a href="shop.html"><i class="fas fa-bolt"></i> Power Supply</a>
-          <a href="shop.html"><i class="fas fa-battery-full"></i> Battery/BMS/Charger</a>
-          <a href="shop.html"><i class="fas fa-plug"></i> Interface Module</a>
-          <a href="shop.html"><i class="fas fa-gear"></i> Motor</a>
-          <a href="shop.html"><i class="fas fa-cogs"></i> Servo & Stepper</a>
-          <a href="shop.html"><i class="fas fa-tv"></i> Display</a>
-          <a href="shop.html"><i class="fas fa-toggle-on"></i> Relay</a>
-          <a href="shop.html"><i class="fas fa-lightbulb"></i> LEDs</a>
-          <a href="shop.html"><i class="fas fa-music"></i> Audio & Amplifiers</a>
+          <a href="/shop.html"><i class="fas fa-layer-group"></i> All Products</a>
+          <a href="/shop.html"><i class="fas fa-microchip"></i> Microcontrollers</a>
+          <a href="/shop.html"><i class="fas fa-satellite-dish"></i> Sensors</a>
+          <a href="/shop.html"><i class="fas fa-bolt"></i> Power Supply</a>
+          <a href="/shop.html"><i class="fas fa-battery-full"></i> Battery/BMS/Charger</a>
+          <a href="/shop.html"><i class="fas fa-plug"></i> Interface Module</a>
+          <a href="/shop.html"><i class="fas fa-gear"></i> Motor</a>
+          <a href="/shop.html"><i class="fas fa-cogs"></i> Servo & Stepper</a>
+          <a href="/shop.html"><i class="fas fa-tv"></i> Display</a>
+          <a href="/shop.html"><i class="fas fa-toggle-on"></i> Relay</a>
+          <a href="/shop.html"><i class="fas fa-lightbulb"></i> LEDs</a>
+          <a href="/shop.html"><i class="fas fa-music"></i> Audio & Amplifiers</a>
         </div>
       </div>
     </div>
@@ -367,10 +347,10 @@
       <i class="fas fa-chevron-down cat-arrow"></i>
     </button>
     <div class="cat-nav-links">
-      <a href="track.html">Track Order</a>
-      <a href="shop.html">Shop</a>
-      <a href="blog.html">Blogs</a>
-      <a href="about.html">About Us</a>
+      <a href="/track.html">Track Order</a>
+      <a href="/shop.html">Shop</a>
+      <a href="/blog.html">Blogs</a>
+      <a href="/about.html">About Us</a>
     </div>
     <a href="https://wa.me/916374017186" target="_blank" class="cat-nav-chat">
       <i class="fas fa-headset"></i> <span>Chat with Us</span>
@@ -382,13 +362,13 @@
 <div class="pd-breadcrumb-bar">
   <div class="pd-breadcrumb-inner">
     <div class="pd-crumb-links">
-      <a href="index.html"><i class="fas fa-home"></i> Home</a>
+      <a href="/index.html"><i class="fas fa-home"></i> Home</a>
       <i class="fas fa-chevron-right"></i>
-      <a href="shop.html">Shop</a>
+      <a href="/shop.html">Shop</a>
       <i class="fas fa-chevron-right"></i>
       <span class="pd-crumb-current" id="bcCurrentPage">Product</span>
     </div>
-    <a href="shop.html" class="back-btn" style="padding:7px 16px;font-size:0.78rem;">
+    <a href="/shop.html" class="back-btn" style="padding:7px 16px;font-size:0.78rem;">
       <i class="fas fa-arrow-left"></i> Back to Shop
     </a>
   </div>
@@ -478,13 +458,6 @@
   </div>
 </div>
 
-<!-- MOBILE STICKY BAR -->
-<div class="pd-mobile-bar" id="mobileStickyBar">
-  <div class="price" id="mobStickyPrice">₹0</div>
-  <button class="pd-mob-cart" id="mobAddCartBtn">Add to Cart</button>
-  <button class="pd-mob-buy" id="mobBuyBtn">Buy Now</button>
-</div>
-
 <!-- REVIEW MODAL -->
 <div class="rm-overlay" id="reviewModal">
   <div class="rm-box">
@@ -505,11 +478,11 @@
   </div>
 </div>
 
-<!-- FOOTER -->
+<!-- FOOTER (with leading slashes) -->
 <footer class="footer">
   <div class="footer-grid">
     <div class="footer-brand">
-      <a href="index.html" class="brand">
+      <a href="/index.html" class="brand">
         <img src="https://mrqvzmtdsohvzsnryogp.supabase.co/storage/v1/object/public/product-images/sparkcircuit-logo.jpeg" alt="SparkCircuit" class="brand-logo">
         <div class="brand-text">
           <span class="brand-name"><span class="orange">Spark</span>Circuit</span>
@@ -526,16 +499,16 @@
     </div>
     <div class="footer-col">
       <h4>Quick Links</h4>
-      <a href="index.html">Home</a>
-      <a href="shop.html">Shop</a>
-      <a href="about.html">About</a>
+      <a href="/index.html">Home</a>
+      <a href="/shop.html">Shop</a>
+      <a href="/about.html">About</a>
     </div>
     <div class="footer-col">
       <h4>Policies</h4>
-      <a href="refund.html">Return & Refund</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="terms.html">Terms of Service</a>
-      <a href="track.html">Track Order</a>
+      <a href="/refund.html">Return & Refund</a>
+      <a href="/privacy.html">Privacy Policy</a>
+      <a href="/terms.html">Terms of Service</a>
+      <a href="/track.html">Track Order</a>
     </div>
     <div class="footer-col">
       <h4>Contact</h4>
@@ -630,7 +603,7 @@
   function handleSearchBlur() { setTimeout(() => document.getElementById('searchSuggestions')?.classList.remove('active'), 180); }
   function searchProducts() {
     const q = document.getElementById('searchInput').value.trim();
-    if (q) window.location.href = `shop.html?q=${encodeURIComponent(q)}`;
+    if (q) window.location.href = `/shop.html?q=${encodeURIComponent(q)}`;
   }
 
   // GALLERY SLIDER
@@ -700,7 +673,6 @@
     `;
   }
 
-  // Quick Add to Cart with "Added!" feedback
   window.quickAddToCart = function(id, btn, e) {
     if (e) { e.preventDefault(); e.stopPropagation(); }
     const p = allProducts.find(x => x.id === id);
@@ -717,10 +689,7 @@
       const old = btn.innerText;
       btn.innerText = 'Added ✓';
       btn.classList.add('added');
-      setTimeout(() => {
-        btn.innerText = old;
-        btn.classList.remove('added');
-      }, 1400);
+      setTimeout(() => { btn.innerText = old; btn.classList.remove('added'); }, 1400);
     }
   };
 
@@ -752,7 +721,7 @@
     else cart.push({ id: p.id, name: p.name, price: p.price, qty: selectedQty });
     localStorage.setItem('sc_cart', JSON.stringify(cart));
     localStorage.setItem('sc_pending_cart', JSON.stringify({ id: p.id, action: 'buy' }));
-    window.location.href = 'shop.html';
+    window.location.href = '/shop.html';
   };
 
   async function loadProductDetails() {
@@ -764,16 +733,6 @@
     fetch(`${SUPABASE_URL}/rest/v1/products?select=*`, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
     }).then(r => r.json()).then(d => { if (Array.isArray(d)) allProducts = d; }).catch(()=>{});
-
-    // Hide mobile sticky bar on desktop & also remove SSR duplicate if any
-    const mobBar = document.getElementById('mobileStickyBar');
-    if (mobBar) {
-      if (window.innerWidth > 768) {
-        mobBar.remove(); // 💡 Desktop / real phone > 768 se completely remove
-      } else {
-        mobBar.style.display = 'flex';
-      }
-    }
 
     let p = window.__SPARKCIRCUIT_PRODUCT__ || null;
 
@@ -918,17 +877,6 @@
     document.getElementById('pdTabsSection').style.display = 'block';
     document.getElementById('shareSection').style.display = 'flex';
 
-    // Mobile sticky bar only <=768
-    if (inStock) {
-      const mob = document.getElementById('mobileStickyBar');
-      if (mob && window.innerWidth <= 768) {
-        mob.style.display = 'flex';
-        document.getElementById('mobStickyPrice').innerText = `₹${p.price}`;
-        document.getElementById('mobAddCartBtn').onclick = () => addToCartFromDetail(p.id);
-        document.getElementById('mobBuyBtn').onclick = () => buyNowFromDetail();
-      }
-    }
-
     loadReviews(p.id);
     loadRelatedProducts(p.id, p.category);
     renderRecentlyViewed(p.id);
@@ -984,7 +932,6 @@
     return h;
   }
 
-  // REVIEW MODAL (Real UI)
   window.openReviewModal = async function() {
     const { data: { session } } = await _supabase.auth.getSession();
     if (!session?.user?.email) { showToast('Please login to write a review', 'error'); return; }
@@ -1073,15 +1020,9 @@
   function shareOnTwitter(e) { e.preventDefault(); window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(document.title)}&url=${encodeURIComponent(location.href)}`); }
   function copyProductLink(e) { e.preventDefault(); navigator.clipboard.writeText(location.href).then(()=>showToast('Link copied!')); }
 
-  // ✅ NEW: Description with orange bullet paint at start of every line/paragraph
   function formatDescription(text) {
-    if (!text || !text.trim()) {
-      return '<p style="color:#64748b;margin:0;">High-performance electronic component from SparkCircuit.</p>';
-    }
-    // If already contains HTML tags, return as-is
-    if (text.includes('<ul>') || text.includes('<ol>') || text.includes('<p>') || text.includes('<li>') || text.includes('<br>')) {
-      return text;
-    }
+    if (!text || !text.trim()) return '<p style="color:#64748b;margin:0;">High-performance electronic component from SparkCircuit.</p>';
+    if (text.includes('<ul>') || text.includes('<ol>') || text.includes('<p>') || text.includes('<li>') || text.includes('<br>')) return text;
     const lines = text.split(/\r?\n|•/).map(l => l.trim()).filter(Boolean);
     if (!lines.length) return '';
     return `<ul class="pd-desc-list">${lines.map(line => `<li><span>${line}</span></li>`).join('')}</ul>`;
