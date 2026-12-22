@@ -263,6 +263,14 @@
   .pd-q-img-box { height:115px; }
   .pd-tab-body { padding:16px; }
 }
+@media (max-width: 768px) {
+  .cat-dropdown-wrapper .mega-category-menu,
+  .cat-dropdown-wrapper:hover .mega-category-menu {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}  
 </style>
 
 <script type="application/ld+json" id="productSchema">
@@ -310,7 +318,7 @@
       <a href="/wishlist.html" class="nav-item wishlist-btn" style="text-decoration:none;">
         <i class="fas fa-heart"></i><span>Wishlist</span>
       </a>
-      <div class="nav-item cart-btn" onclick="window.location.href='/shop.html'">
+      <div class="nav-item cart-btn" onclick="window.location.href='/shop.html?open_cart=true'">
         <i class="fas fa-shopping-cart"></i><span>Cart</span>
         <span id="cartCount" class="cart-badge" style="display:none;">0</span>
       </div>
@@ -1029,6 +1037,27 @@
   }
 
   document.addEventListener('DOMContentLoaded', loadProductDetails);
+// ============ MOBILE MEGA MENU + CART AUTO-OPEN ============
+document.addEventListener('DOMContentLoaded', () => {
+  const mega = document.getElementById('megaCategoryMenu');
+  const btn = document.getElementById('catDrawerBtnDesktop') || document.getElementById('catDrawerBtnMobile');
+  if (mega && btn) {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (mega.style.visibility === 'visible') {
+        mega.style.visibility = 'hidden';
+        mega.style.opacity = '0';
+        mega.style.pointerEvents = 'none';
+      } else {
+        mega.style.visibility = 'visible';
+        mega.style.opacity = '1';
+        mega.style.pointerEvents = 'auto';
+      }
+    });
+  }
+});
+  
 </script>
 </body>
 </html>
