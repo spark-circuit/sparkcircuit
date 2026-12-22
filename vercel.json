@@ -1,3 +1,4 @@
+
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
@@ -10,6 +11,36 @@
         }
       ],
       "destination": "/api/product?legacy=1",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/wishlist.html",
+      "destination": "/wishlist.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/terms.html",
+      "destination": "/terms.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/privacy.html",
+      "destination": "/privacy.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/track.html",
+      "destination": "/track.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/about.html",
+      "destination": "/about.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/refund.html",
+      "destination": "/refund.html",
       "statusCode": 301
     }
   ],
